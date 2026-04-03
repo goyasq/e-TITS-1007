@@ -1,0 +1,54 @@
+{
+  "area_001_slope_25.18_aspvar_84.13": {
+    "m1_multiobj_tsp": 74.85376632079337,
+    "m2_altitude_tsp": 100.705189670941,
+    "m3_spatial_tsp": 71.39685876224893,
+    "m4_random_tsp": 134.6961162362543,
+    "b1_lawnmower": 123.54744841566996,
+    "b2_grid_altitude": 153.60518904216605
+  },
+  "area_002_slope_26.50_aspvar_124.39": {
+    "m1_multiobj_tsp": 67.7221821708735,
+    "m2_altitude_tsp": 74.41163438422721,
+    "m3_spatial_tsp": 70.51005330265626,
+    "m4_random_tsp": 123.20918635254152,
+    "b1_lawnmower": 123.54744841567127,
+    "b2_grid_altitude": 131.12987572368817
+  },
+  "area_003_slope_37.15_aspvar_43.68": {
+    "m1_multiobj_tsp": 66.82145729237108,
+    "m2_altitude_tsp": 66.59459908953072,
+    "m3_spatial_tsp": 62.63337116399617,
+    "m4_random_tsp": 101.88113706399292,
+    "b1_lawnmower": 123.54744841566996,
+    "b2_grid_altitude": 126.89442842809441
+  },
+  "area_004_slope_25.14_aspvar_103.62": {
+    "m1_multiobj_tsp": 64.76904590940052,
+    "m2_altitude_tsp": 70.46844210291592,
+    "m3_spatial_tsp": 69.26478280828606,
+    "m4_random_tsp": 115.49960579712892,
+    "b1_lawnmower": 123.54744841567127,
+    "b2_grid_altitude": 129.21779258245448
+  },
+  "area_005_slope_25.32_aspvar_64.45": {
+    "m1_multiobj_tsp": 64.17929442242728,
+    "m2_altitude_tsp": 73.53368549771356,
+    "m3_spatial_tsp": 65.05103246336559,
+    "m4_random_tsp": 112.25717704721323,
+    "b1_lawnmower": 123.54744841566996,
+    "b2_grid_altitude": 129.43569249753045
+  },
+  "area_006_slope_20.20_aspvar_45.36": {
+    "m1_multiobj_tsp": 65.23474911307464,
+    "m2_altitude_tsp": 67.93333420234755,
+    "m3_spatial_tsp": 66.72083868703353,
+    "m4_random_tsp": 108.83234214161381,
+    "b1_lawnmower": 123.54744841566996,
+    "b2_grid_altitude": 128.66728100948745
+  },
+  "area_simulated_terrain_01_std_40.9": {
+    "primitives": 4.290978993423326,
+    "m1_multiobj_tsp": 7.909271203082285
+  }
+}

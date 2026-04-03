@@ -1,0 +1,15 @@
+{
+    "dataset_key": "japan_mount_fuji",
+    "name": "Mount Fuji, Japan",
+    "description": "富士山 - 火山锥，坡度15-35°",
+    "bbox": {
+        "south": 35.3,
+        "north": 35.4,
+        "west": 138.65,
+        "east": 138.8
+    },
+    "dem_type": "SRTMGL1",
+    "expected_slope": "15-35°",
+    "download_time": "2025-10-12 19:19:01",
+    "file_path": "steep_terrain_data\\japan_mount_fuji_dem.tif"
+}

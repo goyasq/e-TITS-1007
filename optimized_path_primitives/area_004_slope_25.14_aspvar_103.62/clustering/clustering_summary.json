@@ -1,0 +1,41 @@
+{
+  "task_id": "area_004_slope_25.14_aspvar_103.62",
+  "method": "m1_multiobj",
+  "source_stage": "clustering",
+  "num_uavs": 8,
+  "num_primitives": 458,
+  "total_energy": 7494744.541853017,
+  "max_uav_energy": 967798.2058142975,
+  "min_uav_energy": 914531.6034676007,
+  "energy_std": 17779.367091051678,
+  "balance_cv": 0.018977956611346613,
+  "balance_maxmin": 1.0582446819166529,
+  "energy_balance_ratio": 0.05503895546270289,
+  "cluster_energies": [
+    953922.7350207627,
+    914531.6034676007,
+    951559.7057122171,
+    931308.519707264,
+    927534.3000301821,
+    916310.0185964266,
+    967798.2058142975,
+    931779.4535042663
+  ],
+  "planning_time_sec": 246.05155181884766,
+  "parameters": {
+    "alpha": 1.0,
+    "beta": 1.0,
+    "gamma": 1.0,
+    "outlier_mode": "soft_radius",
+    "radius_ratio": 0.1,
+    "staged": true,
+    "stage_split": 0.5,
+    "alpha2": 1.0,
+    "beta2": 0.8,
+    "gamma2": 3.0,
+    "use_connector_surrogate": false,
+    "lambda_conn": null,
+    "lambda_depot": null,
+    "eta_max": null
+  }
+}

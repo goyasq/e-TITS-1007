@@ -1,0 +1,34 @@
+{
+  "area_simulated_terrain_01_std_40.9": {
+    "m1_multiobj_tsp": {
+      "coverage_rate": 0.9919444444444444,
+      "overlap_area_ratio": 0.9958695043405209,
+      "redundancy_ratio": 0.9351837986722752,
+      "mean_coverage_count": 15.303958333333334,
+      "N_total": 14400,
+      "N_covered": 14284,
+      "N_overlap": 14225,
+      "total_visits": 220377
+    },
+    "m2_altitude_tsp": {
+      "coverage_rate": 0.9919444444444444,
+      "overlap_area_ratio": 0.9958695043405209,
+      "redundancy_ratio": 0.9351837986722752,
+      "mean_coverage_count": 15.303958333333334,
+      "N_total": 14400,
+      "N_covered": 14284,
+      "N_overlap": 14225,
+      "total_visits": 220377
+    },
+    "m3_spatial_strip_tsp": {
+      "coverage_rate": 0.9919444444444444,
+      "overlap_area_ratio": 0.9958695043405209,
+      "redundancy_ratio": 0.9351837986722752,
+      "mean_coverage_count": 15.303958333333334,
+      "N_total": 14400,
+      "N_covered": 14284,
+      "N_overlap": 14225,
+      "total_visits": 220377
+    }
+  }
+}

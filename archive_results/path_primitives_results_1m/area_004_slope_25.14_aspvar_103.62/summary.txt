@@ -1,0 +1,17 @@
+Enhanced Path Primitive Generation Report
+==================================================
+Task Area: area_004_slope_25.14_aspvar_103.62
+Total Primitives: 343
+Coverage: 99.84%
+Processing Time: 130.37s
+Efficiency: 2.63 primitives/sec
+
+Efficiency Statistics:
+  Total Seed Attempts: 259583
+  Successful Primitives: 343
+  Success Rate: 0.1%
+  Too Short Failures: 259240
+
+Primitive Quality:
+  Average Points per Primitive: 25.4
+  Total Waypoints Generated: 8702

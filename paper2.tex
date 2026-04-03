@@ -1,0 +1,698 @@
+% ------------------------------------------------------------------
+% IEEE Transactions LaTeX template-based manuscript (text-first draft)
+% ------------------------------------------------------------------
+\documentclass[journal]{IEEEtran}
+
+% ----- Packages -----
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{amsmath, amssymb}
+\usepackage{siunitx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{cite}
+\usepackage{hyperref}
+\usepackage{makecell}
+
+% === Sub-figures ===
+% IEEEtran recommends `subfig` (avoid `subcaption` with IEEEtran).
+\ifCLASSOPTIONcompsoc
+  \usepackage[caption=false,font=normalsize,labelfont=sf,textfont=sf]{subfig}
+\else
+  \usepackage[caption=false,font=footnotesize]{subfig}
+\fi
+\usepackage{threeparttable}
+\usepackage{adjustbox}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+% 若你想先用"占位框"不报错，启用下面两个：
+\graphicspath{{figs/}} % 把图片放在 ./figs/
+\newcommand{\ph}[2]{\begin{center}\fbox{\rule{0pt}{#2}\rule{#1}{0pt}}\end{center}}
+
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=black}
+
+\sisetup{detect-all=true}
+
+% If using Times New Roman-like font in math, uncomment if desired
+% \usepackage{newtxtext,newtxmath}
+
+% ----- Title & Authors -----
+\title{Energy-Aware Multi-UAV Coverage Routing over Mountainous Terrain via Contour-Aligned Primitives and Clustering-Based Fleet Allocation}
+
+\author{Wenbin Xu, Qi Shao, Xiangdong Liu, Zhi Wang, Ying Feng, Xuefei Mao, and Zhen Li%
+\thanks{W. Xu, Q. Shao, X. Liu, X. Mao, and Z. Li are with the School of Automation, Beijing Institute of Technology, Beijing 100081, China. Corresponding author: Xuefei Mao (e-mail: maoxuefei21@163.com).}%
+\thanks{Z. Wang and Y. Feng are with the China Electric Power Research Institute, Beijing 100192, China.}%
+}
+
+% =====================
+\begin{document}
+\bstctlcite{BSTcontrol}
+\maketitle
+
+% ----- Abstract -----
+\begin{abstract}
+Unmanned aerial vehicles (UAVs) are increasingly used to inspect mountainous terrain and transportation infrastructure, where ground access is difficult and risky for human operators. For multirotor platforms, naive coverage is energy-intensive: keeping a constant altitude above sea level (ASL) causes large above-ground-level (AGL) variation and inconsistent footprints, while aggressive terrain following inflates repeated climb--descend maneuvers. This paper studies energy-aware multi-UAV coverage routing over three-dimensional digital surface models (DSMs). We propose a two-stage framework. Stage~I reuses CAPG-style contour-aligned primitives as a coverage-preserving terrain-aware discretization layer. Stage~II, which is the main multi-UAV extension of this work, clusters these primitives into spatially cohesive, energy-balanced groups and solves an energy-aware Traveling Salesman Problem (TSP) inside each group. Experiments on six mountainous benchmarks with eight UAVs show that the proposed multi-objective clustering strategy reduces total energy by 40.3\% relative to a lawnmower baseline and by 36.5\% relative to a grid-altitude baseline, while also lowering peak per-UAV energy and preserving high coverage quality.
+\end{abstract}
+
+% ----- Index Terms -----
+\begin{IEEEkeywords}
+Air transportation, optimization and control, energy management methods, unmanned aerial vehicles (UAVs), coverage path planning (CPP).
+\end{IEEEkeywords}
+
+% =====================
+\section{Introduction}
+
+\IEEEPARstart{C}{overage} tasks over mountainous terrain and along transportation corridors---such as highway and railway inspection, slope monitoring, agro-forestry spraying, and post-disaster mapping---are important components of intelligent transportation systems (ITS), where timely situational awareness supports safety and resilience~\cite{xie2022multiregional,savkin2023multiuav,chen2024transformer,kumar2023regionCoverageReview}. ITS architectures are also evolving from purely ground-based networks toward \emph{three-dimensional}, air--ground-integrated systems. In these systems, low-altitude UAV fleets and emerging eVTOL platforms act as a ``third layer'' above roads and railways for monitoring, logistics, and emergency response. In mountainous corridors, steep slopes, unstable ground, and fragmented access often make surveillance hazardous for human crews and difficult for ground robots. Multirotor UAVs can avoid many of these limitations and can be deployed in fleets to scale up coverage~\cite{bashir2023connectivity,du2022geofence}.
+
+The terrain surface coverage problem studied here differs from 3D structure coverage~\cite{feng2024fcplanner,zhang2025falcon}. Instead of inspecting volumetric objects from multiple viewpoints, we survey a 2.5D terrain surface $Z=f(x,y)$ with a downward-facing sensor. In mountainous regions, propulsion energy is tightly coupled to terrain-induced altitude variation and footprint quality. Flying at a constant altitude above sea level (ASL) causes large fluctuations in ground sampling distance and swath. Enforcing a constant above-ground level (AGL) through frequent vertical corrections has the opposite problem: it quickly inflates energy consumption and reduces endurance. Existing CPP, terrain-aware, and multi-UAV routing methods often assume approximately planar terrain, optimize distance rather than propulsion energy, or do not explicitly balance workload across fleets operating over rugged topography.
+
+Aligning coverage paths with terrain contours helps resolve this trade-off because it keeps AGL more stable and reduces repeated vertical thrust~\cite{wu2019energy,li2016topographicCPP}. At the same time, ITS-oriented multi-UAV and multi-vehicle coverage problems are increasingly formulated as routing tasks with energy, budget, and communication constraints~\cite{xie2022multiregional,chen2022clusteringcpp,tran2023titsBudgetUGV,cao2025auvCoverageTITS}. However, these studies usually rely on planar or region-level abstractions. They do not exploit detailed digital elevation or surface models to build terrain-aligned primitives, and they rarely optimize both total and peak per-UAV energy using a calibrated multirotor power model~\cite{liu2017power,gong2022power}.
+
+To address these limitations, we propose a two-stage terrain-aware framework that couples contour-aligned coverage primitives with a multirotor-calibrated energy model and clustering-based fleet routing (Fig.~\ref{fig:pipeline}). Stage~I reuses the CAPG representation as a terrain-aware task discretization layer. A digital surface model (DSM) is converted into refined contour-aligned primitives that stabilize AGL and preserve coverage. Stage~II is the main new multi-UAV component of this paper. It clusters these primitives into spatially cohesive, energy-balanced groups and solves an energy-aware Traveling Salesman Problem (TSP) inside each group. This decoupled design optimizes spatial cohesion and load balance while remaining scalable. It is also conceptually related to fleet-level decision-making in shared autonomous electric vehicle (SAEV) fleets and multi-UAV management~\cite{wang2025saev,avellar2015multiUAVRouting,sanchez2020energyAwareMultiUAV}.
+
+The pipeline operates on standard DEM/DSM inputs and a modular energy model, making it portable across UAV platforms and sensor payloads. Although the evaluation is simulation-centric, it is grounded in public elevation data and established propulsion models~\cite{liu2017power,gong2022power}, which facilitates reproduction and later field validation.
+
+This work makes the following contributions:
+\begin{enumerate}
+    \item We explicitly reuse the terrain-following primitive representation of our earlier \emph{Contour-Aligned Primitive Generation} (CAPG) work~\cite{shao2025capg} as the Stage~I discretization layer of the present framework. Unlike conventional grid or patch decompositions, these primitives preserve terrain structure, maintain near-complete coverage, and admit analytic multirotor energy estimates, thereby providing a physics-aware task interface for mountainous fleet planning.
+    \item We introduce the main new component of this paper: a fleet-level Stage~II that partitions CAPG primitives into spatially cohesive, energy-balanced groups and then solves a per-cluster energy-aware TSP. This stage turns single-UAV terrain-aligned primitives into executable multi-UAV routes and provides a practical approximation to the Min--Max energy objective.
+    \item We conduct extensive experiments on six kilometer-scale mountainous benchmarks representative of transport corridors. Under a unified DEM and propulsion model, the proposed framework consistently reduces total propulsion energy and lowers worst-case per-UAV burden relative to strong grid-based and CAPG-variant baselines, while maintaining essentially full coverage and terrain-consistent altitude behavior.
+\end{enumerate}
+
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.95\linewidth]{fig1.jpg}
+  \caption{Overview of the proposed terrain-aware multi-UAV coverage pipeline. Stage~I reuses the CAPG-style terrain-following primitive representation as a coverage-preserving discretization layer: starting from a digital surface model (DSM), it grows contour-aligned sweep paths from seeds and then refines them by segmenting overly long, highly curved primitives and trimming redundant endpoints while preserving coverage. Stage~II is the fleet-level extension introduced in this paper: it clusters the refined primitives using a multi-objective criterion that promotes spatial cohesion and energy balance, and for each cluster solves an energy-aware TSP to optimize the connectors between primitives, yielding executable multi-UAV coverage paths.}
+  \label{fig:pipeline}
+\end{figure*}
+
+\section{Related Work}
+
+This work is most closely related to three lines of research: terrain-aware CPP, energy-aware multirotor planning, and fleet-level multi-UAV routing in ITS scenarios.
+
+\subsection{Coverage Path Planning on Planar and 3D Terrain}
+
+Classical CPP methods decompose a 2D workspace into cells and generate back-and-forth or spiral patterns that minimize path length and overlaps~\cite{choset2001coverageSurvey,galceran2013cppsurvey,khan2017coverageSurvey}. UAV surveys and open-source tools such as Fields2Cover show that these schemes are scalable and easy to deploy~\cite{cabreira2019uavSurvey,kumar2023regionCoverageReview,fevgas2022energySurvey,mier2023fields2cover}, but they usually assume approximately flat ground and do not explicitly model elevation-induced sensing or propulsion effects.
+
+Multi-robot CPP extends these ideas through decomposition and partitioning~\cite{barrientos2011aerialAgri,brown2016constrictionDecomp,lin2021multiRobotCoverage,yang2020nonrepetitiveCoverage,balampanis2016areaDecompUAS,balampanis2017coastalPartition}. Viewpoint-based planners such as FC-Planner and FALCON instead target 3D structure inspection~\cite{feng2024fcplanner,zhang2025falcon}. Closer to our setting, terrain-aware studies incorporate DEM information into coverage planning~\cite{wu2019energy,xie2022multiregional,qiu2024terrain,hsieh2023contour}, yet most still rely on grid or patch abstractions. Our earlier CAPG work~\cite{shao2025capg} differs by generating contour-aligned primitives directly on the DEM, yielding near-constant-AGL strips with analytically estimable traversal energy. This terrain-aligned primitive layer is the foundation reused here.
+
+\subsection{Energy-Aware Multi-UAV Coverage and Fleet-Level Routing}
+
+Energy-aware CPP has been studied for photogrammetry, spiral coverage, environmental monitoring, and partition-and-route formulations~\cite{difranco2016jirsPhotogrammetry,cabreira2018spiral,jensen2020nearOptimalCoverage,xiong2025energyOptimizedCPP,ahmed2023energyEfficientCPP}. For multi-UAV missions, routing-oriented formulations and calibrated power models make clear that vertical thrust is especially costly~\cite{avellar2015multiUAVRouting,sanchez2020energyAwareMultiUAV,datsko2024energyAwareMCPP,escobar2025energyAltitudeCPP,kreciglowa2022energyTrajectory,kirschstein2020droneVsTruck,liu2017power,gong2022power}. ITS-oriented work further casts many monitoring tasks as fleet-level assignment and routing problems under energy, time, and communication constraints~\cite{xie2022multiregional,chen2022clusteringcpp,tran2023titsBudgetUGV,cao2025auvCoverageTITS,du2022geofence,bashir2023connectivity,savkin2023multiuav,chen2024transformer,hu2023mdoc,lyu2025multiRegionCPP,pop2024gtspSurvey}.
+
+Several recent related studies highlight adjacent concerns rather than direct baselines. Oubbati \emph{et al.} emphasize adaptive energy management in dynamic UAV--UGV patrol~\cite{oubbati2025uavugv}; Alotaibi \emph{et al.} study urgency-aware allocation under communication and computing constraints~\cite{alotaibi2025disaster}; and Ameur \emph{et al.} discuss scalable coordination in communication-intensive UAV networks~\cite{ameur2026caching}. These works motivate later discussion of adaptation, prioritization, and scalability, but they do not address propulsion-aware coverage routing over mountainous DEMs.
+
+Overall, prior work either lacks terrain-aligned task primitives or optimizes simpler distance/time surrogates. The present paper bridges these lines by coupling CAPG-style contour-aligned primitives with fleet-level clustering and energy-aware routing over mountainous transport corridors.
+
+\section{System Model and Problem Formulation}
+\label{sec:formulation}
+
+\subsection{Terrain, UAV, and Energy Model}
+
+We consider a mountainous terrain represented by a digital elevation or surface model (DEM/DSM) over a bounded horizontal region $\mathcal{S} \subset \mathbb{R}^2$. For each horizontal location $(x,y) \in \mathcal{S}$, the elevation is given by $z = f(x,y)$. A fleet of $K$ homogeneous multirotor UAVs, indexed by $\mathcal{U} = \{1,\dots,K\}$, is deployed from a common depot location $d$ to cover $\mathcal{S}$ using a downward-facing camera with symmetric ground swath width $W_{\text{sym}}$ (defined in Sec.~\ref{sec:sensor_model}). Each UAV shares the same battery capacity $C_{\text{bat}}$ and propulsion model. The formulation focuses on offline pre-mission planning with a known DEM/DSM, equal-priority coverage tasks, and a single shared depot. Online disturbances, communication dropouts, vehicle outages, and task-priority changes are discussed later as extensions rather than being optimized directly here.
+
+The propulsion energy of a UAV is computed from a calibrated multirotor power model that accounts for hover, forward cruise, and vertical motion~\cite{liu2017power,gong2022power}. Given a discretized 3D path and a speed profile, the model integrates instantaneous electrical power along the trajectory to obtain the total propulsion energy $E_{\mathrm{prop}}$. The detailed parametrization of this model, together with its decomposition into horizontal and vertical components, follows our earlier work~\cite{shao2025capg} and is summarized in Sec.~\ref{subsec:energy_model}.
+
+
+\subsection{Coverage Primitives and Graph Representation}
+
+The coverage task is discretized into a set of path primitives
+\begin{equation}
+P = \{p_1, \dots, p_N\},
+\end{equation}
+generated from the DEM/DSM in Stage~I. Each primitive $p_i$ is a continuous contour-aligned path that covers a horizontal band of the terrain at approximately constant above-ground level (AGL). We denote by $e_i^{\text{cov}}$ the energy required for a UAV to traverse $p_i$ at its prescribed speed profile, and by $\{s_i, e_i\}$ the start and end points of $p_i$ in 3D space.
+
+To model the routing decision, we construct a directed graph $G = (V,E)$ whose vertex set $V$ contains the depot $d$ and all primitive endpoints. For any two vertices $u,v \in V$, the edge weight $w_{uv}$ represents the propulsion energy required to fly from $u$ to $v$ along an energy-minimizing connector, computed using the multirotor power model and the underlying terrain profile. For each primitive $p_i$, we introduce an orientation variable indicating whether the primitive is traversed in its forward or reverse direction.
+
+\subsection{Energy-Aware Multi-UAV Routing Problem}
+
+Let $P_k \subseteq P$ denote the set of primitives assigned to UAV $k$, and let $x_{uv}^k \in \{0,1\}$ be a binary variable indicating whether UAV $k$ uses edge $(u,v) \in E$. The total propulsion energy of UAV $k$ is
+\begin{equation}
+E_k \;=\; \sum_{(u,v)\in E} w_{uv} x_{uv}^k \;+\; \sum_{p_i \in P_k} e_i^{\text{cov}}.
+\end{equation}
+Our goal is to minimize both the maximum per-UAV energy and the total fleet energy, subject to coverage and battery constraints. We adopt a weighted Min–Max objective
+\begin{equation}
+\min \; \lambda_1 \max_{k \in \mathcal{U}} E_k \;+\; \lambda_2 \sum_{k \in \mathcal{U}} E_k ,
+\label{eq:obj_minmax}
+\end{equation}
+where $\lambda_1,\lambda_2 \ge 0$ trade off peak and total energy. Here $\lambda_1$ and $\lambda_2$ are nonnegative weighting coefficients that conceptually balance the importance of limiting the worst-case UAV energy versus reducing overall fleet energy; in practice we do not treat them as tunable hyperparameters or solve~\eqref{eq:obj_minmax} as a large-scale MILP, but instead use this Min–Max formulation as a design guideline for the two-stage heuristic described in Section~\ref{sec:method}.
+
+The optimization is subject to the following constraints:
+
+\textbf{Coverage:} each primitive is assigned to exactly one UAV, so that the set of primitives $\{p_i\}$ is fully covered without duplication.
+
+\textbf{Flow:} for each UAV, the selected edges form a single closed tour that starts and ends at the depot $d$, with standard flow-conservation and degree constraints as in multiple TSP formulations.
+
+\textbf{Battery:} for each UAV, the total propulsion energy must not exceed the battery capacity:
+\begin{equation}
+E_k \le C_{\text{bat}}, \quad \forall k \in \mathcal{U}.
+\label{eq:constr_battery}
+\end{equation}
+
+\textbf{Subtour elimination:} additional constraints prevent subtours that do not include the depot, ensuring route connectivity.
+
+These constraints are analogous to those in multiple Traveling Salesman Problem (mTSP) and multi-vehicle routing problem (MVRP) formulations, with energy-weighted edges and mandatory service tasks given by the primitives.
+
+The resulting problem is a Min–Max multi-vehicle routing problem over a terrain-induced energy graph. It is NP-hard, as it generalizes the multiple TSP and energy-constrained VRP. Instead of attempting to solve~\eqref{eq:obj_minmax}–\eqref{eq:constr_battery} exactly, we use this formulation as a conceptual model and design a two-stage heuristic that explicitly targets the energy-balance and spatial-cohesion aspects of the problem.
+
+\section{Proposed Energy-Aware Multi-UAV Coverage Framework}
+\label{sec:method}
+
+\textbf{Relationship to prior work.}
+Our earlier single-UAV study~\cite{shao2025capg} introduced the Contour-Aligned Primitive Generation (CAPG) concept, covering: the DEM-based contour extraction, the bounded-overlap coverage growth algorithm, and the curvature-splitting/endpoint-trimming refinement. \emph{All of Stage~I in the present paper reuses that representation without algorithmic modification}; the single-UAV publication contained no fleet-level allocation, no multi-objective clustering, and no fleet routing. The contributions of this paper are entirely in Stage~II and in the multi-UAV experimental evaluation: (i) the multi-objective primitive clustering objective~\eqref{eq:clustering_obj} with iterated local search (Sec.~\ref{subsec:clustering}), (ii) the generalized-TSP formulation that handles bidirectional primitive traversal across an 8-UAV fleet~(Sec.~\ref{subsec:routing}), and (iii) comprehensive benchmarking of the complete two-stage pipeline against three grid-based baselines and three CAPG-primitive clustering variants on six real mountainous terrains.
+
+As illustrated in Fig.~\ref{fig:pipeline}, Stage~I produces a primitive set that serves as a physics-aware task discretization layer for Stage~II fleet allocation. The subsections below first summarize the reused Stage~I representation, clearly indicating where it originates, and then detail the entirely new Stage~II fleet-allocation stage.
+
+\subsection{Stage I: Contour-Aligned Primitive Generation (CAPG)}
+
+Stage~I, \textit{Contour-Aligned Primitive Generation} (CAPG), converts the 3-D coverage region into a set of contour-aligned coverage primitives. This stage follows our earlier single-UAV CAPG work~\cite{shao2025capg} and serves as a physics-aware task discretization layer for Stage~II fleet allocation. A primitive is a continuous path flown at approximately constant above-ground level (AGL) while covering a narrow horizontal band of terrain. By growing primitives directly along iso-elevation contours of the DEM/DSM, CAPG keeps the sensor footprint consistent and greatly reduces energy-intensive climb--descend maneuvers compared with grid-based patterns.
+
+Given a DEM of the region of interest, we first extract a dense set of elevation contours and construct a grid-based coverage mask over the task area. Conceptually, CAPG maintains a family of contour-aligned strips whose projected footprints satisfy a bounded-overlap condition. Let $W_{\text{sym}}$ denote the symmetric swath width of the onboard camera (cf. Sec.~\ref{sec:sensor_model}), and let $\Delta x$ denote the lateral spacing between two neighboring primitives. Under an ideal strip-coverage model, the overlap ratio between their footprints is
+\begin{equation}
+\Omega =
+\begin{cases}
+\dfrac{W_{\text{sym}} - \Delta x}{W_{\text{sym}}}, & \Delta x < W_{\text{sym}},\\[3pt]
+0, & \Delta x \geq W_{\text{sym}}.
+\end{cases}
+\end{equation}
+We keep $\Omega$ within user-specified bounds $[\Omega_{\min}, \Omega_{\max}]$ to avoid both uncovered gaps and excessive redundancy. In the actual implementation, this idealized overlap is approximated on a grid by rasterizing candidate primitives and measuring the fraction of newly covered cells in a local neighborhood.
+
+Instead of sweeping contours at fixed altitude levels, we adopt a coverage-driven growth process similar to our previous CAPG work~\cite{shao2025capg}. A binary mask over the DEM records which ground cells have been covered so far. At each iteration, a seed is sampled from the uncovered region, the closest contour segment is identified, and a local primitive is traced from the seed by following the contour while constraining AGL, slope, and curvature. The candidate primitive is rasterized, its effective overlap and coverage gain are evaluated, and it is accepted only if the bounded-overlap condition is satisfied. Accepted primitives update the mask; the procedure terminates when the target coverage ratio (set to $99.9\%$ in our experiments) is reached or when no further meaningful primitives can be generated from the remaining uncovered cells.
+
+Full algorithmic details and pseudocode of this coverage-driven CAPG procedure are given in our earlier single-UAV study~\cite{shao2025capg}. Here we emphasize its role as a terrain- and energy-aware discretization layer: CAPG produces contour-aligned primitives whose footprints are essentially complete on a grid (target: 99.9\% coverage) and whose traversal energy can be estimated analytically under the multirotor propulsion model in Sec.~\ref{subsec:energy_model}. This contour-aligned, coverage-driven primitive generation with bounded overlap remains relatively unexplored compared with grid or patch-based decompositions and forms the first pillar of our multi-UAV framework.
+
+\subsection{Primitive Refinement via Curvature-Based Splitting and Coverage-Preserving Trimming}
+
+Raw CAPG output can contain very long or partially redundant primitives. For multi-UAV routing this is undesirable, so we add a refinement stage that (i) splits primitives at high-curvature locations and (ii) trims redundant endpoints while preserving coverage.
+
+\subsubsection{Curvature-Based Pre-Splitting}
+
+Each primitive is represented as a polyline with sampled points $\{\mathbf{p}_i\}_{i=1}^{N}$ in 3-D. We resample its 2-D projection (if needed), compute local turning angles in a sliding window, and mark points where the turning angle exceeds a threshold (e.g., $55^\circ$) and the arc-length since the previous split candidate is above a minimum value (e.g., $50$~m). Splitting at these locations yields a set of shorter segments whose curvature and length stay within prescribed bounds, while the union of all segments is geometrically identical to the original primitive. For each segment we record its length and representative elevation, which will later be used in energy estimation and clustering.
+
+\subsubsection{Coverage-Preserving Endpoint Trimming}
+
+After curvature-based splitting, we perform coverage-preserving trimming using the same grid-based coverage mask as in the generation stage. For each primitive, we iteratively test removing points from its two endpoints and update a cached point–coverage map to evaluate the change in global coverage. If deleting a prefix or suffix does not reduce the overall coverage (up to a small tolerance), those points are permanently removed; in the extreme case where the entire primitive is redundant, it is discarded.
+
+Primitives are processed in order of increasing length, and the coverage computation reuses intermediate results across primitives. In practice this stage removes many redundant points and hundreds of meters of unnecessary contour flight while keeping coverage essentially unchanged. The resulting primitive set is more compact and homogeneous, which is important because directly reusing long CAPG strips in a fleet can produce severe energy imbalance. The clustering stage in Sec.~IV-C is designed specifically to mitigate this issue.
+
+
+\subsection{Stage II: Multi-Objective Clustering and Energy-Aware Routing}
+
+Stage~I regularizes individual path profiles by keeping AGL stable and reducing repeated climb--descend maneuvers along individual contours. Directly distributing raw CAPG primitives to a fleet reveals a structural weakness: primitives are topologically elongated and may span multiple distinct terrain features (e.g., ridges and valleys) with heterogeneous energy densities. Assigning them naively can lead to spatially fragmented routes and severe load imbalances. Therefore, Stage~II is not merely a logistical partitioning but a \emph{spatial-energy rebalancing} process. It partitions the primitive set $P$ into $K$ clusters and computes an energy-efficient route for each cluster. The goal is to obtain clusters that are spatially cohesive and energy-balanced, so that the final per-UAV energy $E_k$ approximates the ideal Min–Max solution of~\eqref{eq:obj_minmax}.
+
+\subsubsection{Primitive Clustering}
+
+Let $\mathcal{P}_k$ denote the set of primitives assigned to cluster $k \in \{1,\dots,K\}$, and let $e(p_i)$ be the estimated traversal energy of primitive $p_i$ under the propulsion model in Sec.~\ref{subsec:energy_model}. Each primitive $p_i$ has two endpoints $\{s_i, e_i\}$ in the plane, which we use as spatial anchors for clustering. We seek a partition $\{\mathcal{P}_k\}_{k=1}^K$ that yields spatially cohesive clusters with balanced energy and no extremely costly outliers.
+
+To this end, we minimize the following composite objective:
+\begin{equation}
+\mathcal{O} \;=\; \alpha \,\mathcal{C}_{\text{cohesion}}
+            + \beta \,\mathcal{C}_{\text{balance}}
+            + \gamma \,\mathcal{C}_{\text{outlier}},
+\label{eq:clustering_obj}
+\end{equation}
+with non-negative weights $\alpha,\beta,\gamma \ge 0$.
+
+The cohesion term measures the spatial compactness of each cluster using the minimum spanning tree (MST) of its endpoints:
+\begin{equation}
+\mathcal{C}_{\text{cohesion}} \;=\; \sum_{k=1}^{K}
+\operatorname{MST}\Big(\{\text{endpoints}(p_i) \,\big|\, p_i \in \mathcal{P}_k\}\Big),
+\end{equation}
+where $\operatorname{MST}(\cdot)$ returns the total length of the Euclidean MST over all start and end points of primitives in cluster $k$. This term discourages fragmented clusters and long cross-valley connectors.
+
+The energy-balance term penalizes dispersion in per-UAV mission energy. Let
+\begin{equation}
+E_k \;=\; \sum_{p_i \in \mathcal{P}_k} e(p_i), \qquad
+\bar{E} \;=\; \frac{1}{K}\sum_{k=1}^K E_k
+\end{equation}
+denote the energy of cluster $k$ and the mean cluster energy, respectively. We define
+\begin{equation}
+\mathcal{C}_{\text{balance}} \;=\;
+\frac{1}{\bar{E}} \sqrt{\frac{1}{K}\sum_{k=1}^K \big(E_k - \bar{E}\big)^2},
+\end{equation}
+that is, a normalized standard deviation of cluster energies, similar to a coefficient of variation. Minimizing $\mathcal{C}_{\text{balance}}$ drives the energies $\{E_k\}$ towards each other and thus indirectly limits the maximum per-UAV energy, acting as a differentiable proxy for the Min--Max objective in~\eqref{eq:obj_minmax}. By contrast, the cohesion and outlier terms in~\eqref{eq:clustering_obj} are engineering surrogates introduced to control cluster geometry and connector overhead; they do not follow directly from~\eqref{eq:obj_minmax} but are necessary practical additions to prevent spatially fragmented assignments and excessively long connectors in the final TSP routes.
+
+The outlier term penalizes primitives that are spatially far from the bulk of their assigned cluster. For cluster $k$, we compute a 2-D centroid
+\begin{equation}
+\mathbf{c}_k \;=\; \frac{1}{2|\mathcal{P}_k|}
+\sum_{p_i \in \mathcal{P}_k} \big(s_i + e_i\big),
+\end{equation}
+and define a distance $d(p_i,\mathbf{c}_k)$ between primitive $p_i$ and $\mathbf{c}_k$ (e.g., the average distance of its endpoints to $\mathbf{c}_k$). The outlier penalty is
+\begin{equation}
+\mathcal{C}_{\text{outlier}} \;=\;
+\sum_{k=1}^K \sum_{p_i \in \mathcal{P}_k}
+\max\bigl(0,\, d(p_i,\mathbf{c}_k) - r_{\text{thresh}}\bigr),
+\end{equation}
+where $r_{\text{thresh}}$ is a soft radius threshold chosen as a fraction of the task diagonal. This term suppresses assignments that require very long connectors to isolated primitives.
+
+We optimize~\eqref{eq:clustering_obj} using a local-search heuristic that iteratively reassigns primitives between clusters. The search uses a staged weight schedule: early iterations place more emphasis on the energy-balance term, pulling cluster energies $\{E_k\}$ towards each other, while later iterations increase the weight on cohesion and outlier penalties to refine spatial structure and remove residual outliers. This staged procedure provides a practical approximation to the ideal Min--Max routing formulation of~\eqref{eq:obj_minmax} without solving a mixed-integer program.
+
+For ablation, we also consider two simpler clustering variants within the CAPG family. Method M2 performs altitude-based clustering by sorting primitives by their mean elevation and splitting them into $K$ equal-size groups, ignoring energy and spatial cohesion. Method M4 applies standard $K$-means clustering on 2-D primitive centroids. In all variants, the underlying CAPG primitives, energy model, and per-cluster TSP solver remain identical to isolate the impact of the clustering strategy.
+
+\subsubsection{Energy-Aware Per-Cluster Routing}
+
+Given cluster $\mathcal{P}_k$, we construct a TSP instance whose nodes are the depot and the endpoints of primitives in $\mathcal{P}_k$. Each primitive $p_i$ can be traversed in either direction; this is encoded by allowing both orientations in the TSP graph while enforcing that exactly one is chosen. The cost of connecting primitive $p_i$ to $p_j$ is
+\begin{equation}
+c_{ij} = e_{\text{conn}}(q_i, q_j) + e_{\text{trav}}(p_j),
+\end{equation}
+where $q_i$ and $q_j$ are the selected endpoints, $e_{\text{conn}}$ is the connector energy computed from terrain-sampled altitude profiles, and $e_{\text{trav}}(p_j)$ is the traversal energy of $p_j$ under the propulsion model.
+
+We solve each TSP instance using a commercial-grade solver (Google OR-Tools) with the energy-aware cost matrix $C_k = [c_{ij}]$. The output is an ordered sequence $S_k$ of primitives and orientations. From $S_k$, we reconstruct the full 3D route $R_k$ for UAV $k$ by concatenating depot takeoff, connector segments, and primitive traversals, and finally returning to the depot.
+
+Algorithm~\ref{alg:pipeline} summarizes the overall terrain-aware multi-UAV coverage pipeline.
+
+\begin{algorithm}[t]
+\small  % 让字体略小一点，整体高度更容易塞进一栏
+\caption{Energy-Aware Multi-UAV Coverage Planning over Mountainous Terrain}
+\label{alg:pipeline}
+\begin{algorithmic}[1]
+\Require DEM/DSM over region $\mathcal{S}$, sensor and platform parameters, number of UAVs $K$, energy model $\mathcal{E}$, depot $d$
+\Ensure Multi-UAV routes $\{R_1,\dots,R_K\}$ starting and ending at $d$
+\vspace{0.3em}
+\State \textbf{Stage I: Contour-aligned primitive generation (CAPG)}
+\State Use CAPG on the DEM/DSM with AGL, slope, curvature and overlap limits to generate a set of contour-aligned primitives $P = \{p_1,\dots,p_N\}$ that tile the coverage region on a grid.
+\vspace{0.3em}
+\State \textbf{Primitive refinement and energy estimation}
+\For{each primitive $p_i \in P$}
+    \State Apply curvature-based splitting to break $p_i$ into shorter segments if turns exceed a threshold
+    \State Trim redundant endpoints of $p_i$ while preserving global grid coverage
+    \State Estimate traversal energy $e(p_i)$ along the 3D path of $p_i$ using $\mathcal{E}$
+\EndFor
+\vspace{0.3em}
+\State \textbf{Stage II: Multi-objective clustering of primitives}
+\State Initialize a partition $\{\mathcal{P}_1,\dots,\mathcal{P}_K\}$ of $P$ (e.g., by a simple spatial heuristic)
+\State Initialize weights $(\alpha,\beta,\gamma)$ for cohesion, energy-balance and outlier terms in \eqref{eq:clustering_obj}
+\Repeat
+    \State Evaluate cohesion, balance and outlier costs and total objective $\mathcal{O}$
+    \State Propose local-search moves (move, swap, or outlier reassignment of primitives)
+    \If{a candidate move reduces $\mathcal{O}$}
+        \State Accept the move and update the partition $\{\mathcal{P}_k\}$
+    \EndIf
+    \State Update $(\alpha,\beta,\gamma)$ according to the staged weight schedule
+\Until{no improving move is found or a time limit is reached}
+\vspace{0.3em}
+\State \textbf{Energy-aware per-cluster routing}
+\For{$k = 1$ to $K$}
+    \State Build a TSP graph with nodes given by depot $d$ and endpoints of primitives in $\mathcal{P}_k$
+    \State For each feasible oriented edge, compute connector energy plus traversal energy using $\mathcal{E}$
+    \State Solve the TSP with the energy-aware cost matrix to obtain an ordered primitive sequence $S_k$
+    \State Reconstruct a 3D route $R_k$ by concatenating takeoff from $d$, connectors, primitive traversals and return-to-depot
+\EndFor
+\State \Return $\{R_1,\dots,R_K\}$
+\end{algorithmic}
+\end{algorithm}
+
+
+The two-stage design allows us to approximate the Min–Max objective~\eqref{eq:obj_minmax} in a structured way: clustering explicitly shapes the spatial-energy balance across UAVs, while per-cluster TSP routing refines the traversal order under the detailed propulsion model. This structure also simplifies ablation, as each component can be compared against simplified variants and baselines.
+
+% =====================
+\subsection{Datasets and Terrain Characteristics}
+
+We evaluate the framework on six approximately $1 \times 1$~km mountainous regions near Huangshan, China, extracted from the Copernicus GLO-30 DEM. Candidate areas are drawn by stratified sampling in a two-dimensional feature space of mean slope and aspect variance so that the final set spans gentle to highly rugged terrain. Each candidate must satisfy: at least 95\% valid DEM samples, mean elevation above 150~m, flat-pixel ratio below 20\% (gradient $<0.1$), and full containment inside the administrative boundary with a 1~km safety buffer to avoid edge artifacts. The six selected areas have mean slopes from $20^\circ$ to $37^\circ$ and elevation variation of roughly 45--124~m. Fig.~\ref{fig:task_areas_map} shows the study area and the locations of the six benchmark tiles.
+
+From an ITS perspective, these tiles emulate typical highway and railway slope segments in mountainous corridors, where road cuts, retaining walls, and forested slopes must be inspected for landslide and rockfall risk. In such settings ground access is often restricted to the roadway itself, making aerial coverage a natural complement to conventional visual patrols.
+
+All DEM tiles are kept at the native Copernicus GLO-30 resolution (approximately 30~m at the study latitude), lightly smoothed, cropped to the target footprint, and converted into contour-aligned primitives using the CAPG stage in Section~\ref{sec:method}, which then serve as the common input to all primitive-based methods. Table~\ref{tab:terrain_stats} summarizes the basic terrain statistics of the six benchmark areas.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig2.jpg}
+  \caption{Study area near Huangshan, China, with the six selected $1\times1$~km benchmark tiles (numbered 1--6). Elevation is shown in a terrain-shaded colormap, with major water bodies highlighted in cyan. The tiles emulate hillside segments along mountainous transportation corridors that require routine UAV-based inspection.}
+  \label{fig:task_areas_map}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\normalsize
+\caption{Terrain statistics for the six mountainous benchmark areas}
+\label{tab:terrain_stats}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+Area & \shortstack{Elevation\\Range (m)} & \shortstack{Mean\\Slope (deg)} & \shortstack{Aspect\\Variability (deg)} \\
+\midrule
+Area~1 & 112.5--450.9 & 25.18 & 84.13 \\
+Area~2 & 169.9--828.1 & 26.50 & 124.39 \\
+Area~3 & 616.9--1725.9 & 37.15 & 43.68 \\
+Area~4 & 273.7--806.2 & 25.14 & 103.62 \\
+Area~5 & 145.4--631.8 & 25.32 & 64.45 \\
+Area~6 & 127.7--638.6 & 20.20 & 45.36 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{UAV Energy Model}
+\label{subsec:energy_model}
+The simulated platform is configured to approximate a DJI Matrice~300 RTK-class multirotor with a total mass of $6.3$~kg and a propulsion system representative of medium-payload inspection UAVs. We adopt a nominal horizontal cruise speed of $5~\mathrm{m/s}$, a maximum climb rate of $3~\mathrm{m/s}$, and a maximum descent rate of $2~\mathrm{m/s}$. The nominal flight height is set to $50~\mathrm{m}$ above ground level (AGL), with small residual fluctuations due to terrain smoothing and contour-following maneuvers.
+
+Propulsion power is estimated using a planning-level energy surrogate calibrated to the DJI Matrice~300 RTK platform, based on the multirotor power models of~\cite{liu2017power,gong2022power}. The surrogate accounts for hover thrust, forward cruise, and vertical motion. For the nominal operating condition at $50~\mathrm{m}$ AGL, the calibrated hover power is approximately $600~\mathrm{W}$, and additional power is incurred when the UAV climbs against gravity.
+
+Given a 3D path and speed profile, we discretize the trajectory into small segments and integrate power over time to obtain the total propulsion energy
+\begin{equation}
+E_{\mathrm{prop}} = \int_{0}^{T} P(t)\,\mathrm{d}t.
+\end{equation}
+As in our previous work~\cite{shao2025capg}, the resulting energy is further decomposed into horizontal and vertical components,
+\begin{equation}
+E_{\mathrm{prop}} = E_{d,xy} + E_{a,xy} + E_{d,z} + E_{a,z},
+\end{equation}
+where $E_{d,xy}$ and $E_{a,xy}$ denote displacement and acceleration energy in the horizontal plane, and $E_{d,z}$ and $E_{a,z}$ denote displacement and acceleration energy along the vertical axis. Under the nominal steady-state cruise regime considered in this paper, the horizontal acceleration term $E_{a,xy}$ is treated as negligible relative to the displacement cost in the implementation and is therefore set to zero. A turning-aware extension is retained as an optional parameter for future use, but it is not activated in the reported experiments. This decomposition is used in Sec.~IV to analyze how contour-aligned primitives redistribute vertical maneuvers and how the multi-UAV routing stage balances per-UAV energy.
+
+\subsection{Sensor Footprint and Coverage Model}
+\label{sec:sensor_model}
+We model a DJI Zenmuse P1 camera with a 35\,mm lens ($84^\circ$ horizontal and $56^\circ$ vertical FOV). To remove directional bias we adopt a symmetric square coverage model with swath width $W_{\text{sym}} = 53.2\text{m}$ at 50~m AGL, equal to the smaller of the horizontal and vertical swaths. With a 30\% overlap requirement, this yields a planning spacing of 37.2~m, ensuring consistent coverage density and fair comparison across methods.
+
+\subsection{Platform and Planning Parameters}
+Table~\ref{tab:platform_params} summarizes the key platform, sensing, and planning parameters used in all experiments, providing a compact reference for reproduction.
+
+\begin{table}[t]
+\centering
+\normalsize
+\caption{Key platform and planning parameters}
+\label{tab:platform_params}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lc@{}}
+\toprule
+Parameter & Value \\
+\midrule
+UAV total mass & 6.3~kg \\
+Battery capacity & 548~Wh (dual TB60) \\
+Cruise speed & 5~m/s \\
+Max climb/descent rates & 3/2~m/s \\
+Target flight height & 50~m AGL \\
+DEM/DSM resolution & 30~m \\
+\shortstack{Symmetric swath width\\$W_{\text{sym}}$} & 53.2~m \\
+Planned track spacing & 37.2~m \\
+Overlap requirement & 30\% \\
+Number of UAVs $K$ & 8 \\
+\shortstack{TSP time limit\\per cluster} & 300~s \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\section{Simulation Setup}
+\subsection{Baseline Methods}
+
+We compare methods in Table~\ref{tab:comprehensive_results}. All methods use $K{=}8$ UAVs, the same propulsion-energy model, and identical footprint/overlap settings.
+
+\textbf{Grid-waypoint baselines (B1--B3).} B1 generates a planar lawnmower (boustrophedon) pattern and splits it into 8 contiguous segments. B2 and B3 use the same 37.2~m waypoint grid but differ in assignment: \textbf{B2 (Grid+Alt)} clusters waypoints by altitude into $K$ equal-count groups, while \textbf{B3 (Grid+K-Means)} applies standard 2D K-means; both then solve a per-cluster TSP.
+
+\textbf{CAPG-primitive variants (ours, M1--M4).} These methods share the same CAPG primitive set ($\sim$450 primitives per terrain), the same energy model, and the same per-cluster energy-aware TSP; they differ only in clustering. \textbf{M1 (CAPG+Multi-Obj)} optimizes~\eqref{eq:clustering_obj}; \textbf{M2 (CAPG+Altitude)} sorts primitives by mean altitude and partitions them into $K$ groups; \textbf{M3 (CAPG+Spatial Strip)} assigns primitives by vertical strips; and \textbf{M4 (CAPG+K-Means)} applies standard K-means on primitive centroids. Comparing M4 vs.\ B3 isolates the effect of contour primitives under the same clustering (K-means), and comparing M2 vs.\ B2 does the same for altitude-based clustering.
+
+Direct comparison with other recent multi-UAV methods~\cite{xie2022multiregional,chen2022clusteringcpp,savkin2023multiuav} is generally infeasible because they are formulated for planar fields, region-level abstractions, or distance- and time-based costs rather than propulsion-aware routing over rugged terrain. We therefore use B3 and M4 as adapted reference baselines under the same mountainous energy model: they isolate the effect of the task representation itself while avoiding an apples-to-apples claim that would be unfair to methods designed for a different problem setting.
+
+\subsection{Implementation Details}
+For M1, clustering is solved by a local-search heuristic with a \emph{staged weight schedule}: the objective weights $(\alpha,\beta,\gamma)$ evolve across iterations, starting at $(1,1,2)$ and gradually shifting to $(1,0.8,3)$. Note that these are the weights applied to the objective function~\eqref{eq:clustering_obj} \emph{during the iterative search}; they are not a fixed parameter triple used for a single evaluation. Early iterations emphasize cluster compactness and coarse energy equalization via high $\beta$. Later iterations increase $\gamma$ to suppress spatial outliers, because outliers often create long connector flights after routing. Candidate moves include single-primitive reassignment, pairwise swaps, and explicit outlier fixes. M2--M4 replace this stage with simpler assignment rules while keeping the same primitive set and the same energy model.
+
+All per-cluster TSPs are solved in OR-Tools using the same energy-aware cost matrix, with a 300~s time limit per cluster and parallel solving across UAVs. This decomposition is important for scalability: instead of solving one monolithic fleet-level routing problem over all primitives, the planner solves several smaller subproblems after clustering. If locality-preserving assignment keeps the number of primitives per cluster in the same range, increasing the fleet size mainly adds more medium-scale routing instances rather than forcing a single combinatorial solve over the full primitive set. We do not claim this alone proves performance for arbitrarily large fleets, but it clarifies why the framework scales more naturally than a global fleet-level TSP/VRP formulation. End-to-end planning for a $1\times1$~km tile completes in minutes on an Intel i7-10700 CPU with 32~GB RAM.
+
+\subsection{Evaluation Metrics}
+We report: (i) \emph{total energy} (Wh), the sum of per-UAV propulsion energies; (ii) \emph{maximum UAV energy} $E_{\max}$ (Wh); (iii) \emph{balance ratio} (CV) of per-UAV energies; (iv) \emph{total path length} (km); (v) \emph{across-terrain variance} (std across six areas); and (vi) \emph{coverage rate}. Let $E_k$ be the propulsion energy of UAV $k$ and $\bar{E} = \frac{1}{K}\sum_{k=1}^{K} E_k$. The balance ratio is
+\begin{equation}
+\mathrm{BR} = \frac{1}{\bar{E}} \sqrt{\frac{1}{K}\sum_{k=1}^{K} \bigl(E_k - \bar{E}\bigr)^2},
+\end{equation}
+i.e., the coefficient of variation of $\{E_k\}_{k=1}^{K}$. CAPG-based methods (M1--M4 and the random ablation M5) achieve essentially full coverage by construction (bounded-overlap primitives generated until the target coverage ratio is reached). On the steepest benchmark (Area~3, mean slope $37.2^\circ$), where cross-slope transitions are most penalizing, measured coverage rates remain at $99.7$--$99.9\%$ across all CAPG variants, confirming that the contour-growth termination criterion maintains near-complete coverage even under highly rugged terrain. Grid-based baselines B2--B3 achieve $\sim$97\% coverage due to boundary margins used in grid placement.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Overall performance comparison across six mountainous terrains ($K{=}8$ UAVs).}
+\label{tab:comprehensive_results}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccccc@{}}
+\toprule
+\textbf{Method} &
+\textbf{Nodes} &
+\makecell{\textbf{Total Energy}\\\textbf{(Wh)}} &
+\makecell{\textbf{Max UAV Energy}\\\textbf{(Wh)}} &
+\makecell{\textbf{Balance Ratio}\\\textbf{(CV)}} &
+\makecell{\textbf{Path Length}\\\textbf{(km)}} &
+\makecell{\textbf{vs.\ B1}\\\textbf{(\%)}} &
+\makecell{\textbf{vs.\ B2}\\\textbf{(\%)}} &
+\makecell{\textbf{Plan.\ Time}\\\textbf{(min)}} \\
+\midrule
+\multicolumn{9}{l}{\textit{CAPG-primitive variants (ours)}} \\
+\textbf{M1 (CAPG+Multi-Obj)} & 450$\pm$50 & 5055$\pm$535 & \textbf{746$\pm$34} & 0.323$\pm$0.104 & \textbf{67.3$\pm$3.6} & -40.3 & -36.5 & $\approx$21 \\
+M2 (CAPG+Altitude) & 450$\pm$50 & 5503$\pm$975 & 804$\pm$127 & 0.378$\pm$0.126 & 75.6$\pm$11.6 & -35.0 & -30.8 & $\approx$8 \\
+M3 (CAPG+Spatial Strip) & 450$\pm$50 & \textbf{5032$\pm$358} & 763$\pm$50 & 0.408$\pm$0.087 & 67.6$\pm$3.1 & \textbf{-40.6} & \textbf{-36.7} & $\approx$8 \\
+M4 (CAPG+K-Means) & 450$\pm$50 & 6119$\pm$420 & 957$\pm$54 & 0.171$\pm$0.054 & 79.2$\pm$5.8 & -27.7 & -23.1 & $\approx$8 \\
+\midrule
+\multicolumn{9}{l}{\textit{Grid-waypoint baselines}} \\
+B1 (Lawnmower) & 3286 & 8466$\pm$866 & 1160$\pm$121 & 0.202$\pm$0.078 & 123.5$\pm$0.0 & +0.0 & +6.4 & $\approx$9 \\
+B2 (Grid+Alt) & 2704 & 7955$\pm$616 & 1111$\pm$59 & \textbf{0.072$\pm$0.000} & 133.2$\pm$9.2 & -6.0 & +0.0 & $\approx$8 \\
+B3 (Grid+K-Means) & 2704 & 7367$\pm$586 & 1069$\pm$92 & 0.121$\pm$0.026 & 128.7$\pm$8.5 & -13.0 & -7.4 & $\approx$9 \\
+\bottomrule
+\end{tabular*}
+
+\vspace{2pt}
+\parbox{\textwidth}{\footnotesize \textit{Note:} M1--M4 use CAPG primitives and B1--B3 use grid waypoints. Balance ratio (CV) is the coefficient of variation of per-UAV energies, measured on the final routes (i.e., after clustering \emph{and} per-cluster TSP routing). Plan.\ Time denotes the mean end-to-end planning time per terrain (clustering + 8-cluster TSP, 300\,s TSP cap per cluster). The random ablation M5 is excluded and discussed separately.}
+\end{table*}
+
+
+% =====================
+\section{Results}
+
+We now compare the methods in Table~\ref{tab:comprehensive_results} on the six mountainous task areas. Unless otherwise noted, reported values are averaged over all areas.
+
+\subsection{Overall Energy Performance}
+
+Table~\ref{tab:comprehensive_results} and Fig.~\ref{fig:results_overall} present the overall comparison. Fig.~\ref{fig:results_overall}(a) shows the energy--balance trade-off and (b) the total energy per method. The Nodes column shows the input representation: CAPG-primitive methods (M1--M4) operate on approximately 450 raw contour-aligned primitives per terrain after the initial CAPG growth stage; curvature-based splitting and coverage-preserving trimming (Stage I refinement) increase this to 350--670 refined primitives depending on terrain complexity (e.g., Area~1 has 413 raw primitives, refined to 668; Area~3 has 322 raw, refined to 354). The number of raw primitives (before refinement) is reported in the Nodes column of Table~\ref{tab:comprehensive_results} as $\sim$450$\pm$50 to indicate the expected scale across terrains; the corresponding refined counts are larger and terrain-dependent. The key point is that all CAPG-primitive methods (M1--M4) operate on the same refined primitive set, so relative comparisons are not affected by this variation. Despite the different inputs, all methods share the same energy model and TSP routing framework.
+
+The CAPG-primitive group (M1--M4) clearly outperforms the grid group (B1--B3). M1--M3 cluster around $5{,}000$--$5{,}500$~Wh, M4 sits at about $6{,}100$~Wh, whereas the grid baselines range from roughly $7{,}400$~Wh (B3) to $8{,}500$~Wh (B1). Our main method M1 achieves $5{,}055$~Wh on average, essentially matching M3 ($5{,}032$~Wh) in total energy while maintaining substantially better balance (0.323 vs.\ 0.408) and the lowest mean worst-case per-UAV energy among all methods. The last two columns report energy savings relative to B1 and B2, showing that CAPG-based methods reduce energy by 28--40\% compared with the grid baselines.
+
+Within the grid group, clustering improves over fixed patterns: B3 (K-means) saves 13\% versus B1 (lawnmower) and 7\% versus B2 (altitude clustering), confirming that spatial clustering is beneficial even on planar grids. Crucially, comparing M4 (CAPG+K-Means) with B3 (Grid+K-Means) isolates the effect of contour-aligned primitives when using identical clustering algorithms: M4 consumes $6{,}119$~Wh whereas B3 consumes $7{,}367$~Wh, a 17\% reduction attributable solely to the CAPG primitive representation. Similarly, M2 (CAPG+Altitude) saves 31\% versus B2 (Grid+Altitude), reinforcing that primitives substantially reduce energy regardless of the clustering strategy.
+
+The cross-terrain consistency of the ranking is as follows: on Area~3 (steepest, $37.2^\circ$), M1 achieves $4{,}950$~Wh vs.\ B1's $9{,}401$~Wh ($-$47\%); on Area~6 (shallowest, $20.2^\circ$), M1 achieves $4{,}408$~Wh vs.\ B1's $7{,}638$~Wh ($-$42\%). The CAPG advantage is consistent across all six areas (range: 40--47\% below B1).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{fig3.jpg}
+  \caption{Overall multi-UAV energy and load-balancing performance across six mountainous terrains: (a)~energy--balance trade-off scatter; (b)~total energy per method with standard-deviation bars. CAPG-based methods (M1--M4) consistently outperform grid baselines (B1--B3) on both axes.}
+  \label{fig:results_overall}
+\end{figure*}
+
+\subsection{Energy Breakdown Analysis}
+
+To understand the sources of energy savings, we decompose the total propulsion energy into horizontal and vertical components using the calibrated energy model. Table~\ref{tab:energy_breakdown} summarizes the breakdown for the methods in Table~\ref{tab:comprehensive_results}.
+
+\begin{table}[t]
+\centering
+\caption{Energy breakdown by component, averaged over all task areas.}
+\label{tab:energy_breakdown}
+\begin{tabular}{lccc}
+\toprule
+Method & Total (Wh) & Horizontal (\%) & Vert.\,$^{\dagger}$ (\%) \\
+\midrule
+M1 (CAPG+Multi-Obj) & 5055 & 66.0 & 34.0 \\
+M2 (CAPG+Altitude) & 5503 & 66.3 & 33.7 \\
+M3 (CAPG+Spatial Strip) & 5031 & 66.5 & 33.5 \\
+M4 (CAPG+K-Means) & 6118 & 66.3 & 33.7 \\
+\midrule
+B1 (Lawnmower) & 8466 & 59.9 & 40.1 \\
+B2 (Grid+Alt) & 7955 & 73.4 & 26.6 \\
+B3 (Grid+K-Means) & 7367 & 70.7 & 29.3 \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\parbox{\columnwidth}{\footnotesize \textit{Note:} $^{\dagger}$Vertical denotes the total vertical-displacement energy fraction $E_{d,z}/E_{\mathrm{prop}}$ from the UAV energy model, including both upward and downward flight segments. This is different from the altitude-change fraction reported in Table~\ref{tab:wind}, which measures only the climbing-segment gravitational work.}
+\end{table}
+
+All CAPG-primitive methods allocate about two-thirds of energy to horizontal motion and one-third to vertical displacement ($E_{d,z}$, covering all ascents and descents), with little variation across clustering strategies. The lawnmower baseline B1 incurs the highest vertical-displacement cost (40.1\%) because it repeatedly climbs and descends across slopes. B2 and B3 spend more energy horizontally because planar waypoint grids reduce vertical travel only by lengthening routes. Thus the CAPG group achieves lower total energy by simultaneously shortening horizontal travel and suppressing repeated vertical maneuvers. (The altitude-change fractions reported in the wind analysis of Table~\ref{tab:wind} are smaller because they count only the gravitational work in climbing segments, not total $E_{d,z}$.)
+
+
+\subsection{Energy--Balance Trade-Off}
+
+Overall energy is only part of the picture; a practical planner must also avoid overloading any single UAV. Fig.~\ref{fig:results_overall} plots mean total energy against balance ratio (coefficient of variation of per-UAV energies); points closer to the lower-left corner are preferred. 
+
+Within the CAPG group, M3 has the lowest mean energy ($5{,}032$~Wh) but a relatively high balance ratio (0.408), whereas M1 trades 0.5\% higher energy for 21\% better balance (0.323 vs.\ 0.408). M4 (K-means) achieves the best balance among CAPG methods (0.171) but at $6{,}100$~Wh sits 21\% above M1, illustrating that pure spatial clustering---without energy-aware or multi-objective optimization---incurs a non-trivial energy penalty.
+
+Within the grid group, B2 (altitude) achieves the lowest balance ratio overall (0.072) due to equal-count partitioning, but still consumes $7{,}955$~Wh and leaves a higher mean worst-case per-UAV energy than M1. B3 (K-means) reduces grid energy to $7{,}367$~Wh with a slightly higher balance ratio (0.121), while B1 (lawnmower) sits furthest to the right ($8{,}466$~Wh, balance 0.202). This comparison highlights that the smallest coefficient of variation is not, by itself, the most useful operational outcome: in battery-limited deployment, the route of the most heavily loaded UAV often determines mission feasibility. Comparing across groups, M4 (CAPG+K-means) versus B3 (Grid+K-means) further shows that contour primitives reduce energy by 17\% while maintaining the same basic clustering logic.
+
+Recall that Section~\ref{sec:formulation} formulates a Min--Max objective trading off peak and total energy. M1 can be viewed as an explicit heuristic for this problem: the balance term in~\eqref{eq:clustering_obj} pulls the solution downward (lower imbalance) while the cohesion and energy-aware TSP push it leftward (lower total energy). M2--M4 partially capture different facets (altitude, spatial, or balanced-spatial clustering), but none jointly optimize cohesion and energy as M1 does.
+
+
+\subsection{Ablation: Random Clustering Sanity Check}
+
+To verify that meaningful clustering is essential, we tested M5 (Random), which randomly assigns primitives to UAVs. Despite using the same CAPG primitives and TSP solver as M1--M4, M5 consumes $8{,}856$~Wh on average---75\% higher than M1 and comparable to the lawnmower baseline B1. This ablation confirms that structured clustering---whether multi-objective, altitude-based, spatial, or K-means---is critical for energy-efficient multi-UAV coverage. Random assignment destroys both spatial cohesion and energy balance, leading to UAVs with arbitrary workloads and long cross-terrain connectors.
+
+\subsection{Altitude Profiles on a Representative Area}
+
+To better visualize how different methods interact with terrain height, Fig.~\ref{fig:altitude_profiles_area2} plots per-UAV altitude profiles on benchmark Area~2. Area~2 was selected as the representative case because it has the second-highest mean slope ($26.5^\circ$) among the six terrains and the highest aspect-angle variability ($124^\circ$), making it the most challenging terrain for cross-slope routing and thus most revealing of the differences between methods. Panels~(a)--(b) show the CAPG-primitive variants M1 and M2, while panels~(c)--(d) show the grid-based baselines B1 (lawnmower) and B2 (grid--altitude clustering). Each colored curve corresponds to the 3D flight altitude of one UAV along its assigned route.
+
+The grid baselines exhibit strong oscillations along individual routes and multiple UAVs that repeatedly climb and descend steep slopes, especially in B1 where the lawnmower pattern enforces long cross-slope sweeps. M2 also shows noticeable spikes along some connector segments: because altitude-based clustering ignores spatial proximity, primitives that are far apart in the horizontal plane can be assigned to the same UAV and then linked by straight-line connectors that traverse steep terrain. In contrast, the CAPG-based methods generally produce longer quasi-level segments along individual primitives and fewer repeated climb--descend oscillations over most of each route. The point is not that the CAPG routes look more regular in the horizontal projection, but that they are better aligned with the terrain structure and therefore avoid many unnecessary vertical corrections. This behavior is consistent with the energy savings in Table~\ref{tab:comprehensive_results}: aligning primitives with contour structure and assigning them via energy-aware clustering reduces repeated climb/descend maneuvers and helps avoid ``unlucky'' UAVs that must repeatedly traverse the highest ridges.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig5.jpg}
+  \caption{Per-UAV altitude profiles for representative methods on benchmark Area~2. (a) M1 (CAPG+Multi-Obj); (b) M2 (CAPG+Altitude); (c) B1 (Lawnmower); (d) B2 (Grid+Alt). Each curve shows the flight altitude above sea level (ASL) of one UAV as a function of distance along its 3D route. CAPG-based methods generally exhibit longer quasi-level segments and fewer repeated climb--descend oscillations along individual routes, whereas the grid baselines show either repeated cross-slope oscillations or longer connector-induced altitude variations.}
+  \label{fig:altitude_profiles_area2}
+\end{figure}
+
+\subsection{Computational Performance}
+
+\textbf{Convergence behavior.}
+We instrumented the M1 local-search loop to record the best objective value at each improving move.
+On a representative terrain (Area~1, 668 refined primitives, $K{=}8$), three improving moves occur between $t{=}20$~s and $t{=}57$~s; after $t{=}57$~s no further improvement is found even though the budget allows 300~s total.
+The clustering proxy objective decreases from 48.3 to 45.7 (a 5.4\% reduction), with the clustering-stage proxy balance CV (computed from estimated primitive energies $\{e(p_i)\}$, i.e., before TSP routing) tightening from 0.051 to 0.049, both concentrated entirely within the first 60~s. (Note: the proxy CV is a different quantity from the final balance ratio in Table~\ref{tab:comprehensive_results}, which is measured on the completed TSP routes including connector energy; the proxy CV is used only to monitor clustering convergence.)
+This pattern held across all evaluated areas: the local-search stage typically reaches a stable objective within about one minute; a representative convergence trace is provided in the supplementary material.
+We therefore set the clustering time budget to 300~s as a conservative margin---approximately five times the empirical convergence horizon.
+The eight cluster-level TSP instances are solved independently under the same 300-second cap, parallelizable across cores.
+End-to-end planning for a $1\times1$~km tile thus completes in under 10 minutes.
+
+\textbf{Per-method timing comparison.}
+Table~\ref{tab:comprehensive_results} (Plan.\,Time column) provides the direct method-by-method comparison of end-to-end planning time. M1 requires approximately 21~minutes in total owing to the local-search convergence phase, whereas the simpler CAPG variants M2--M4 complete in approximately 8~minutes each since they replace iterative search with a closed-form assignment rule followed by the same TSP stage. The grid baselines B1--B3 also fall in the 8--9~minute range because their clustering step is either trivial (lawnmower split) or a single-pass K-means, leaving TSP as the dominant cost. In all cases, planning time is dominated by the per-cluster TSP stage (300~s cap $\times$ 8 clusters at most), so the richer clustering logic of M1 adds at most $\sim$12~minutes relative to the simpler methods---a modest overhead given the per-route energy savings reported in Table~\ref{tab:comprehensive_results}.
+
+\textbf{Decomposition advantage.}
+The main computational advantage of the two-stage pipeline is decomposition: instead of solving one monolithic fleet-level VRP over all primitives, the planner solves several smaller routing subproblems after clustering. This does not substitute for a dedicated large-fleet runtime study, but it explains why the method is structurally more scalable than a single global solve. In particular, when clustering preserves spatial locality, enlarging the fleet mostly increases the number of moderate-size cluster TSPs while keeping each subproblem bounded by local primitive density.
+
+\textbf{Weight sensitivity.}
+To rigorously characterize the sensitivity of M1 to parameter choices, we performed an extensive sweep over $\alpha \in \{0.2, 0.5, 1.0, 2.0, 5.0, 10.0\}$, $\beta \in \{0, 0.2, 0.5, 1.0, 2.0, 5.0\}$, $\gamma \in \{0, 0.5, 1.0, 2.0, 5.0\}$ (448 parameter combinations across six areas), using the clustering-stage proxy energy for efficiency. Table~\ref{tab:sensitivity} reports results for representative $(\alpha, \beta)$ pairs at $\gamma{=}0$ (results for $\gamma{>}0$ are similar).
+
+The dominant finding is that $\beta$ (balance weight) governs the energy--balance trade-off: setting $\beta{=}0$ minimizes proxy energy ($-$4.2\% relative to $\beta{=}0.2$) but yields severely unbalanced loads (CV\,$\approx$\,0.37); any $\beta{\geq}0.2$ drives CV to near zero with only 0--8\% energy penalty. The cohesion weight $\alpha$ has a secondary role: larger $\alpha$ shifts the Pareto curve but does not qualitatively change the trade-off structure. The parameter $\gamma$ (outlier penalty) has negligible effect ($<$1\% variation). Crucially, the Pareto structure of M1 is stable across the entire 448-run sweep: the energy--balance trade-off is consistently governed by $\beta$, and the staged weight schedule (operating in the moderate-$\beta$ region with $\alpha{=}1$) consistently lands on a well-behaved section of the frontier---near-perfect balance with only a 4--8\% energy cost over the pure-energy extreme. This confirms that the method is not sensitive to fine-tuning of the weight schedule; any reasonable $\beta{\geq}0.2$ and $\alpha$ in the mid-range yields similar favorable outcomes.
+
+A note on the sweep's scope: the Table reports results at $\gamma{=}0$ because the $\gamma$ sweep (over $\{0,0.5,1.0,2.0,5.0\}$) shows $<$1\% variation in both proxy energy and CV at any fixed $(\alpha,\beta)$ pair, confirming that the outlier penalty term plays a secondary role. The staged weight schedule uses $\gamma$ values of 2--3 in its later iterations primarily to prevent geometric outliers from persisting; the sensitivity data confirm this does not materially alter the energy--balance trade-off.
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\caption{Sensitivity of M1 to fixed weight pairs, averaged over six areas.}
+\label{tab:sensitivity}
+
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+& \multicolumn{6}{c}{Balance weight $\beta$} \\
+\cmidrule(lr){2-7}
+$\alpha$ & 0 & 0.2 & 0.5 & 1.0 & 2.0 & 5.0 \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Proxy energy (Wh)}} \\
+0.5     & 6202 & 6767 & 6791 & 6797 & 6768 & 6804 \\
+1.0$^*$ & 6389 & 6672 & 6662 & 6677 & 6719 & 6798 \\
+2.0     & \textbf{6069} & 6576 & 6593 & 6661 & 6720 & 6698 \\
+5.0     & 6090 & 6484 & 6655 & 6623 & 6569 & 6681 \\
+10.0    & 6101 & 6404 & 6610 & 6573 & 6621 & 6653 \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Proxy CV (clustering stage)}} \\
+0.5     & 0.384 & 0.001 & 0.000 & 0.000 & 0.000 & 0.000 \\
+1.0$^*$ & 0.368 & 0.001 & 0.001 & 0.001 & 0.000 & 0.000 \\
+2.0     & 0.377 & 0.003 & 0.001 & 0.001 & 0.000 & 0.000 \\
+5.0     & 0.382 & 0.007 & 0.001 & 0.001 & 0.001 & 0.000 \\
+10.0    & 0.479 & 0.015 & 0.004 & 0.003 & 0.002 & 0.001 \\
+\bottomrule
+\end{tabular*}
+
+\vspace{2pt}
+\parbox{\columnwidth}{\footnotesize \textit{Note:} The sweep fixes $\gamma{=}0$ and evaluates 448 parameter combinations in total. Reported values are proxy energy and proxy CV (both measured at the clustering stage, before TSP routing) averaged over six areas. The actual M1 implementation uses the staged weight schedule described in Section~\ref{sec:method}, operating in the moderate-$\beta$ region marked with $^*$. $\beta{=}0$ yields the lowest proxy energy but poor proxy balance, whereas $\beta{\geq}0.2$ restores near-perfect proxy balance at a moderate energy increase of about 4--8\%. By contrast, the final route-level balance ratios in Table~\ref{tab:comprehensive_results} include connector energy and are substantially larger (e.g., M1: 0.323).
+\end{table}
+
+\subsection{Wind Robustness Analysis}
+\label{sec:wind}
+
+A natural concern for mountainous UAV operations is whether the energy ranking of methods is preserved under realistic wind conditions. To assess this, we extract segment-level heading angles from the actual multi-UAV routes on a representative task area (Area~2, which has the highest aspect variability among the six benchmarks) and apply a physics-based aerodynamic drag model~\cite{liu2017power,gong2022power} with wind speeds of 4\,m/s and 8\,m/s from the north-east (NE) direction. Table~\ref{tab:wind} summarizes the results; M2 follows the same pattern as M1 and is not duplicated for brevity.
+
+Two key findings emerge. First, the absolute energy advantage of CAPG methods over grid baselines is \emph{preserved} under the tested NE wind scenarios: M4 (CAPG+K-Means) consumes 6,119--6,451\,Wh, while B1 (Lawnmower) ranges from 8,466 to 8,843\,Wh, a persistent gap of 27--37\%. Second, CAPG methods exhibit a lower \emph{altitude-change fraction}---the fraction of propulsion energy attributable to climbing against gravity---of 22\% compared with B1's 33\%. (This metric counts gravitational work in ascending segments; it differs from the total vertical-displacement fraction of $\sim$34\% reported in Table~\ref{tab:energy_breakdown}, which includes both ascent and descent costs.) Fig.~\ref{fig:wind_direction_analysis} provides a structural explanation for these results: CAPG routes distribute headings broadly across all compass directions, whereas grid baselines concentrate segments in a few dominant sweep directions; simultaneously, CAPG methods show a lower altitude-change energy fraction (22\% vs.\ 33\% for B1), meaning a larger share of their energy budget resides in horizontal contour-following segments. These two structural properties help explain why the CAPG energy advantage remains favorable under the tested wind settings on the evaluated terrain; they do not constitute a general claim of universal wind robustness beyond the NE scenarios examined.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{figs/fig_wind_direction_analysis.pdf}
+  \caption{Structural interpretation of the wind-robustness results. (a)~Length-weighted route-heading distributions of CAPG (blue) and grid (red) methods, pooled across all evaluated routes and normalized to $[0,1]$. CAPG methods distribute headings broadly across all compass directions; grid baselines concentrate in a small number of dominant sweep directions. (b)~Altitude-change energy fraction (climbing-segment gravitational work as a fraction of total propulsion energy), averaged over six areas. CAPG-based methods average 22\% versus 33\% for B1~(Lawnmower). The broader heading distribution and lower altitude-change fraction together provide a structural explanation for why the CAPG energy advantage is preserved under the tested wind scenarios; they do not constitute a direct proof of universal wind robustness.}
+  \label{fig:wind_direction_analysis}
+\end{figure}
+
+\begin{table}[!t]
+\centering
+\caption{Wind robustness analysis on one representative task area.}
+\label{tab:wind}
+
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Method & Calm & NE 4 & NE 8 & $\Delta E$ & Alt.\ frac. \\
+       & (Wh) & (Wh) & (Wh) & (8\,m/s) & (\%) \\
+\midrule
+\multicolumn{6}{l}{\textit{CAPG-primitive methods}} \\
+M1 (Multi-Obj) & 6169 & 6254 & 6508 & $+5.5$ & 22.0 \\
+M3 (Spatial)   & 6187 & 6278 & 6552 & $+5.9$ & 21.6 \\
+M4 (K-Means)   & 6119 & 6202 & 6451 & $+5.4$ & 21.8 \\
+\midrule
+\multicolumn{6}{l}{\textit{Grid-waypoint baselines}} \\
+B1 (Lawnmower) & 8466 & 8560 & 8843 & $+4.5$ & 33.4 \\
+B2 (Grid+Alt)  & 7955 & 8071 & 8418 & $+5.8$ & 21.7 \\
+B3 (Grid+KM)   & 7367 & 7464 & 7758 & $+5.3$ & 23.6 \\
+\bottomrule
+\end{tabular}%
+}
+
+\vspace{2pt}
+\parbox{\columnwidth}{\footnotesize \textit{Note:} Results are reported for calm conditions and two northeast wind scenarios (4 and 8\,m/s). Alt.\ frac.\ denotes the altitude-related energy fraction. CAPG methods maintain lower altitude fraction than the lawnmower baseline, and their energy advantage over the grid baselines is preserved under wind.}
+\end{table}
+
+\subsection{Fleet-Size Scalability}
+\label{sec:scalability}
+
+A natural concern is how the framework behaves when $K$ deviates substantially from the tested value of 8. The two-stage design has a structural scaling advantage: Stage~I (primitive generation) is independent of $K$, so the same primitive set is reused regardless of fleet size. Stage~II decomposes into $K$ independent TSP subproblems of average size $\lfloor N/K \rfloor$ primitives each ($N \approx 450$ in our experiments). For $K{=}4$, each subproblem has $\approx$113 primitives; for $K{=}16$, $\approx$28 primitives. Because OR-Tools converges substantially faster on smaller subproblems~\cite{pop2024gtspSurvey}, reducing per-cluster size as $K$ grows keeps each TSP tractable. Each of the $K$ subproblems is solved independently within the same per-cluster time cap, so the planner does not need to revisit a global fleet-level formulation.
+
+In terms of mission energy, increasing $K$ reduces individual route lengths (each UAV covers a smaller terrain patch) but introduces more connectors between clusters. As a structural first-order observation---not derived from experiments at these fleet sizes---smaller clusters correspond to shorter per-UAV routes and lower max-UAV energy, at the cost of more inter-cluster connector overhead and a larger number of vehicles. The balance ratio (CV) \emph{may} improve as $K$ increases because the M1 multi-objective clustering is designed to produce near-equal-energy clusters at any $K$, though the connector overhead introduced by smaller clusters can partially offset this trend; this is a structural prediction rather than an empirically validated claim, and empirical validation at $K{=}4$ and $K{=}16$ is left to future work.
+
+\subsection{Practical Scope and Extensions}
+
+The present formulation focuses on offline pre-mission planning with a known DEM/DSM and a common depot, and prioritizes propulsion energy and workload balance---appropriate goals for mountainous coverage missions where repeated climb--descend motion is the dominant operational penalty. The primitive-level decomposition provides a natural interface for future extensions: unfinished primitives from a failed UAV can be reassigned at the cluster level without full replanning, and communication or urgency costs could be incorporated by augmenting the clustering objective with link-aware or priority penalties~\cite{alotaibi2025disaster,oubbati2025uavugv}. The framework is most naturally suited to mountainous or strongly undulating surfaces where contour-aligned primitives have clear value; applying it to urban, forest, or ocean settings would require a different task representation, but the Stage~II logic of spatially cohesive assignment plus energy-aware intra-cluster routing transfers directly once that representation is defined.
+
+\subsection{Qualitative Route Structure}
+
+Qualitatively, Fig.~\ref{fig:m1_pipeline} illustrates how the framework behaves on a mountainous tile. The CAPG stage generates contour-aligned primitives that follow the dominant ridges and valleys, and the clustering stage assigns spatially cohesive groups of primitives to different UAVs. The resulting multi-UAV routes in Fig.~\ref{fig:m1_pipeline}(d) show each vehicle covering a compact subset of the terrain from a common depot, with relatively few long cross-slope connectors. Compared with the lawnmower baseline, which repeatedly sweeps the entire area with long cross-slope passes, this structure reduces the number and length of steep transitions and concentrates most vertical maneuvers near the depot. Importantly, the aim in mountainous terrain is not projected visual regularity for its own sake, but terrain-consistent sensing and lower repeated climb--descend cost. In slope-monitoring or corridor-inspection scenarios in mountainous ITS environments, such structure-aware partitions can simplify supervision and reduce the risk of over-stressing a single platform.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig4.jpg}
+  \caption{Overview of the proposed M1 multi-objective pipeline on a qualitative $1\times1$~km mountainous tile. (a) Contour-aligned primitives generated by CAPG; (b) optimized primitives after curvature-based splitting and endpoint trimming; (c) multi-objective clustering assigning primitives to 8 UAVs; (d) final TSP-based multi-UAV routes starting and ending at a common depot.}
+  \label{fig:m1_pipeline}
+\end{figure}
+
+% =====================
+\section{Conclusion and Future Work}
+
+We presented an energy-aware two-stage framework for multi-UAV coverage routing over mountainous terrain. The core insight is representational: by decomposing the terrain into contour-aligned coverage primitives \emph{before} fleet allocation, the system exposes the terrain-induced energy structure at the planning stage, so that clustering decisions can minimize both spatial connector cost and per-UAV load imbalance simultaneously. Practically, this translates to a 40\% fleet-energy reduction compared with a lawnmower baseline and a 17\% reduction compared with a grid-based K-means method using an identical routing solver---differences attributable entirely to the primitive representation, not to solver improvements.
+
+Three broader lessons emerge for ITS practitioners deploying UAV fleets over hilly or mountainous corridors. First, the choice of \emph{task representation} matters as much as the choice of \emph{routing algorithm}: a planner that assigns raw waypoints without terrain alignment will repeatedly force UAVs to climb and descend unnecessarily, regardless of how well those waypoints are clustered. Second, load balance and total energy are in tension, and the multi-objective formulation in M1 allows operators to navigate that trade-off explicitly---a high $\beta$ value produces near-perfect balance with only a moderate energy penalty, while a low $\beta$ saves energy at the cost of a more strained mission schedule. Third, the energy advantage is structurally robust: our heading-direction analysis shows that CAPG methods commit only 22\% of propulsion energy to altitude-change work (versus 33\% for a lawnmower), so their advantage remains favorable under the tested NE wind settings without algorithmic changes.
+
+The current planner is offline and assumes a known DEM. Real-world deployment will require disturbance-aware replanning for gusts, terrain-map updates, and vehicle failures; the primitive-level decomposition provides a natural interface for such extensions, since incomplete primitives from a failed UAV can be reinserted and reassigned without replanning from scratch. Further extensions could add explicit communication-link constraints, latency-aware task priorities~\cite{alotaibi2025disaster}, and field validation on hardware platforms.
+
+% ------------------ 参考文献 (References) ------------------
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+% -------------------------
+% Author biographies
+% -------------------------
+
+\begin{IEEEbiographynophoto}{Wenbin Xu}
+Wenbin Xu received the B.Eng. degree from the Harbin Institute of Technology, Harbin, China, in 2004, and the M.Eng. degree from the China Academy of Launch Vehicle Technology, Beijing, China, in 2009. He is currently with the School of Automation, Beijing Institute of Technology, Beijing, China. His research interests include UAVs, coverage planning, and intelligent transportation applications.
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{Qi Shao}
+Qi Shao received the B.Eng. degree in artificial intelligence from Shandong University, Weihai, China, in 2023. She is currently working toward the M.Eng. degree at Beijing Institute of Technology, Beijing, China. Her research interests include UAVs, energy-aware coverage planning, and multi-UAV routing.
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{Xiangdong Liu}
+Xiangdong Liu (M'14) received the M.S. and Ph.D. degrees from the Harbin Institute of Technology, Harbin, China, in 1995 and 1998, respectively. He is currently a Professor with Beijing Institute of Technology, Beijing, China. His research interests include servo control, state estimation, attitude control, and UAV control.
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{Zhi Wang}
+Zhi Wang received the B.E. and M.S. degrees from Beijing Institute of Technology, Beijing, China, in 2020 and 2023, respectively. He is currently an Assistant Engineer with the China Electric Power Research Institute, Beijing, China. His research interests include intelligent control and power-equipment testing.
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{Ying Feng}
+Ying Feng received the B.E., M.S., and Ph.D. degrees from Beihang University, Beijing, China, in 2006, 2009, and 2023, respectively. He is with the China Electric Power Research Institute, Beijing, China. His research interests include drone systems and intelligent electrical apparatus.
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{Xuefei Mao}
+Xuefei Mao received the B.E., M.S., and Ph.D. degrees from Beihang University, Beijing, China, in 2006, 2009, and 2014, respectively. He is currently an Associate Professor with Beijing Institute of Technology, Beijing, China. His research interests include UAVs, hysteresis modeling and compensation, and electromagnetic theory.
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{Zhen Li}
+Zhen Li (Senior Member, IEEE) received the B.Eng. and M.Eng. degrees from the Harbin Institute of Technology, Harbin, China, in 2006 and 2008, respectively, and the Ph.D. degree from The Hong Kong Polytechnic University, Hong Kong SAR, China, in 2012. He is currently an Associate Professor with Beijing Institute of Technology, Beijing, China. His research interests include perception and autonomous planning for unmanned systems and control of renewable energy systems. He serves as an Associate Editor for the IEEE Transactions on Intelligent Transportation Systems and the IEEE Transactions on Circuits and Systems I: Regular Papers.
+\end{IEEEbiographynophoto}
+\end{document}

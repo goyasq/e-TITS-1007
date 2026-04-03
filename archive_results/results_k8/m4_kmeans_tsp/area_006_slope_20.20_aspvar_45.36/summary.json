@@ -1,0 +1,32 @@
+{
+  "task_id": "area_006_slope_20.20_aspvar_45.36",
+  "method": "m4_kmeans_tsp",
+  "source_stage": "tsp",
+  "num_uavs": 8,
+  "total_energy": 19498508,
+  "total_energy_MJ": 19.498508,
+  "max_uav_energy": 3553085,
+  "max_uav_energy_MJ": 3.553085,
+  "min_uav_energy": 1407682,
+  "energy_std": 572860.7801669617,
+  "balance_cv": 0.2350377906522742,
+  "balance_maxmin": 2.524067935798,
+  "energy_balance_ratio": 0.2350377906522742,
+  "cluster_energies": [
+    2269394,
+    2456559,
+    2265115,
+    3553085,
+    2272307,
+    2358861,
+    1407682,
+    2915505
+  ],
+  "planning_time_sec": 536.9444570541382,
+  "total_tsp_runtime_sec": 536.9444570541382,
+  "mean_cluster_tsp_runtime_sec": 67.09344354271889,
+  "max_cluster_tsp_runtime_sec": 71.17807245254517,
+  "num_clusters_solved": 8,
+  "num_clusters_failed": 0,
+  "clustering_summary": null
+}

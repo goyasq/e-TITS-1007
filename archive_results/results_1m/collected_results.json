@@ -1,0 +1,116 @@
+{
+  "m1": {
+    "mean_total": 20865330.5,
+    "mean_max": 4319284.666666667,
+    "mean_cv": 0.0,
+    "n_areas": 6,
+    "areas": {
+      "area_001_slope_25.18_aspvar_84.13": {
+        "total": 20795808,
+        "max": 4752815,
+        "cv": 0
+      },
+      "area_002_slope_26.50_aspvar_124.39": {
+        "total": 21613407,
+        "max": 4595472,
+        "cv": 0
+      },
+      "area_003_slope_37.15_aspvar_43.68": {
+        "total": 22075306,
+        "max": 4206757,
+        "cv": 0
+      },
+      "area_004_slope_25.14_aspvar_103.62": {
+        "total": 21178138,
+        "max": 4872131,
+        "cv": 0
+      },
+      "area_005_slope_25.32_aspvar_64.45": {
+        "total": 20592042,
+        "max": 3863557,
+        "cv": 0
+      },
+      "area_006_slope_20.20_aspvar_45.36": {
+        "total": 18937282,
+        "max": 3624976,
+        "cv": 0
+      }
+    }
+  },
+  "m4": {
+    "mean_total": 20875690.333333332,
+    "mean_max": 4179146.3333333335,
+    "mean_cv": 0.0,
+    "n_areas": 6,
+    "areas": {
+      "area_001_slope_25.18_aspvar_84.13": {
+        "total": 21049486,
+        "max": 3928980,
+        "cv": 0
+      },
+      "area_002_slope_26.50_aspvar_124.39": {
+        "total": 21568046,
+        "max": 4585463,
+        "cv": 0
+      },
+      "area_003_slope_37.15_aspvar_43.68": {
+        "total": 22014741,
+        "max": 4206757,
+        "cv": 0
+      },
+      "area_004_slope_25.14_aspvar_103.62": {
+        "total": 21169376,
+        "max": 4865145,
+        "cv": 0
+      },
+      "area_005_slope_25.32_aspvar_64.45": {
+        "total": 20513662,
+        "max": 3863557,
+        "cv": 0
+      },
+      "area_006_slope_20.20_aspvar_45.36": {
+        "total": 18938831,
+        "max": 3624976,
+        "cv": 0
+      }
+    }
+  },
+  "m3": {
+    "mean_total": 20814175.333333332,
+    "mean_max": 4307392.833333333,
+    "mean_cv": 0.0,
+    "n_areas": 6,
+    "areas": {
+      "area_001_slope_25.18_aspvar_84.13": {
+        "total": 20680396,
+        "max": 4698459,
+        "cv": 0
+      },
+      "area_002_slope_26.50_aspvar_124.39": {
+        "total": 21568046,
+        "max": 4585463,
+        "cv": 0
+      },
+      "area_003_slope_37.15_aspvar_43.68": {
+        "total": 22014741,
+        "max": 4206757,
+        "cv": 0
+      },
+      "area_004_slope_25.14_aspvar_103.62": {
+        "total": 21169376,
+        "max": 4865145,
+        "cv": 0
+      },
+      "area_005_slope_25.32_aspvar_64.45": {
+        "total": 20513662,
+        "max": 3863557,
+        "cv": 0
+      },
+      "area_006_slope_20.20_aspvar_45.36": {
+        "total": 18938831,
+        "max": 3624976,
+        "cv": 0
+      }
+    }
+  }
+}

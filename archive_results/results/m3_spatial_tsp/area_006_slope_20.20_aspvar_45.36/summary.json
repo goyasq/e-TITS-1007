@@ -1,0 +1,44 @@
+{
+  "task_id": "area_006_slope_20.20_aspvar_45.36",
+  "method": "m3_spatial_tsp",
+  "num_uavs": 8,
+  "total_energy": 19958017,
+  "total_energy_MJ": 19.958017,
+  "max_uav_energy": 3401755,
+  "max_uav_energy_MJ": 3.401755,
+  "min_uav_energy": 1543569,
+  "energy_std": 542576.7982443678,
+  "energy_balance_ratio": 0.21748725767469496,
+  "cluster_energies": [
+    1543569,
+    1959430,
+    2643094,
+    3401755,
+    3032218,
+    2589057,
+    2369419,
+    2419475
+  ],
+  "clustering_summary": {
+    "task_id": "area_006_slope_20.20_aspvar_45.36",
+    "method": "Spatial_Strip_Xaxis",
+    "num_uavs": 8,
+    "num_primitives": 399,
+    "total_energy": 7872424.713794983,
+    "cluster_energies": [
+      604661.3219880508,
+      787869.3904618365,
+      1346028.3060698411,
+      1703825.892286392,
+      1389645.937865491,
+      845459.0942024828,
+      596251.1572004093,
+      598683.6137204797
+    ],
+    "energy_std": 405299.10680285527,
+    "energy_balance_ratio": 0.6500515927714362,
+    "parameters": {
+      "axis": "x"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+    "dataset_key": "alps_switzerland",
+    "name": "Swiss Alps (Grindelwald), Switzerland",
+    "description": "瑞士阿尔卑斯山 - 高山地形，坡度20-45°",
+    "bbox": {
+        "south": 46.6,
+        "north": 46.65,
+        "west": 7.95,
+        "east": 8.0
+    },
+    "dem_type": "SRTMGL1",
+    "expected_slope": "20-45°",
+    "download_time": "2025-10-12 19:18:31",
+    "file_path": "steep_terrain_data\\alps_switzerland_dem.tif"
+}

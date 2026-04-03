@@ -1,0 +1,11 @@
+,Total Energy (MJ),Total Energy (MJ),Total Energy (MJ),Total Energy (MJ),Max UAV Energy (MJ),Max UAV Energy (MJ),Max UAV Energy (MJ),Max UAV Energy (MJ),Balance Ratio,Balance Ratio
+,mean,std,min,max,mean,std,min,max,mean,std
+Method,,,,,,,,,,
+B1_Lawnmower,30.478,3.118,26.494,35.931,4.176,0.435,3.765,4.992,0.202,0.078
+B2_Grid-Altitude,28.639,2.217,25.544,31.567,4.0,0.212,3.745,4.255,0.072,0.018
+M1_Multi-obj (Ours),18.198,1.925,15.047,20.592,2.687,0.122,2.518,2.866,0.323,0.104
+M2_Altitude (Ours),19.811,3.51,15.443,26.016,2.896,0.458,2.503,3.777,0.378,0.126
+M3_Spatial (Ours),18.115,1.287,15.748,19.055,2.747,0.179,2.489,2.966,0.408,0.087
+M5_Random (Ablation),31.88,3.374,26.774,36.577,4.18,0.473,3.474,4.902,0.107,0.033
+M4_KMeans (Ours),22.027,1.513,19.388,24.018,3.445,0.196,3.274,3.773,0.171,0.054
+

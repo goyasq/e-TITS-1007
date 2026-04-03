@@ -1,0 +1,176 @@
+{
+  "area_001_slope_25.18_aspvar_84.13": {
+    "b1_lawnmower": {
+      "coverage_rate": 1.0,
+      "overlap_area_ratio": 1.0,
+      "redundancy_ratio": 0.9666827287120534,
+      "mean_coverage_count": 30.014462809917354,
+      "N_total": 4356,
+      "N_covered": 4356,
+      "N_overlap": 4356,
+      "total_visits": 130743
+    },
+    "b2_grid_altitude": {
+      "coverage_rate": 0.9848484848484849,
+      "overlap_area_ratio": 1.0,
+      "redundancy_ratio": 0.9737150069541881,
+      "mean_coverage_count": 37.46808999081726,
+      "N_total": 4356,
+      "N_covered": 4290,
+      "N_overlap": 4290,
+      "total_visits": 163211
+    }
+  },
+  "area_002_slope_26.50_aspvar_124.39": {
+    "b1_lawnmower": {
+      "coverage_rate": 1.0,
+      "overlap_area_ratio": 1.0,
+      "redundancy_ratio": 0.9669062343306034,
+      "mean_coverage_count": 30.217171717171716,
+      "N_total": 4356,
+      "N_covered": 4356,
+      "N_overlap": 4356,
+      "total_visits": 131626
+    },
+    "b2_grid_altitude": {
+      "coverage_rate": 0.9848484848484849,
+      "overlap_area_ratio": 1.0,
+      "redundancy_ratio": 0.9690348844762998,
+      "mean_coverage_count": 31.80509641873278,
+      "N_total": 4356,
+      "N_covered": 4290,
+      "N_overlap": 4290,
+      "total_visits": 138543
+    }
+  },
+  "area_003_slope_37.15_aspvar_43.68": {
+    "b1_lawnmower": {
+      "coverage_rate": 1.0,
+      "overlap_area_ratio": 1.0,
+      "redundancy_ratio": 0.9666827287120534,
+      "mean_coverage_count": 30.014462809917354,
+      "N_total": 4356,
+      "N_covered": 4356,
+      "N_overlap": 4356,
+      "total_visits": 130743
+    },
+    "b2_grid_altitude": {
+      "coverage_rate": 0.9848484848484849,
+      "overlap_area_ratio": 1.0,
+      "redundancy_ratio": 0.968216336358585,
+      "mean_coverage_count": 30.98599632690542,
+      "N_total": 4356,
+      "N_covered": 4290,
+      "N_overlap": 4290,
+      "total_visits": 134975
+    }
+  },
+  "area_004_slope_25.14_aspvar_103.62": {
+    "b1_lawnmower": {
+      "coverage_rate": 1.0,
+      "overlap_area_ratio": 1.0,
+      "redundancy_ratio": 0.9669062343306034,
+      "mean_coverage_count": 30.217171717171716,
+      "N_total": 4356,
+      "N_covered": 4356,
+      "N_overlap": 4356,
+      "total_visits": 131626
+    },
+    "b2_grid_altitude": {
+      "coverage_rate": 0.9848484848484849,
+      "overlap_area_ratio": 1.0,
+      "redundancy_ratio": 0.9688441846109155,
+      "mean_coverage_count": 31.61042240587695,
+      "N_total": 4356,
+      "N_covered": 4290,
+      "N_overlap": 4290,
+      "total_visits": 137695
+    }
+  },
+  "area_005_slope_25.32_aspvar_64.45": {
+    "b1_lawnmower": {
+      "coverage_rate": 1.0,
+      "overlap_area_ratio": 1.0,
+      "redundancy_ratio": 0.9666827287120534,
+      "mean_coverage_count": 30.014462809917354,
+      "N_total": 4356,
+      "N_covered": 4356,
+      "N_overlap": 4356,
+      "total_visits": 130743
+    },
+    "b2_grid_altitude": {
+      "coverage_rate": 0.9848484848484849,
+      "overlap_area_ratio": 1.0,
+      "redundancy_ratio": 0.9686339309215336,
+      "mean_coverage_count": 31.398530762167127,
+      "N_total": 4356,
+      "N_covered": 4290,
+      "N_overlap": 4290,
+      "total_visits": 136772
+    }
+  },
+  "area_006_slope_20.20_aspvar_45.36": {
+    "b1_lawnmower": {
+      "coverage_rate": 1.0,
+      "overlap_area_ratio": 1.0,
+      "redundancy_ratio": 0.9666827287120534,
+      "mean_coverage_count": 30.014462809917354,
+      "N_total": 4356,
+      "N_covered": 4356,
+      "N_overlap": 4356,
+      "total_visits": 130743
+    },
+    "b2_grid_altitude": {
+      "coverage_rate": 0.9848484848484849,
+      "overlap_area_ratio": 1.0,
+      "redundancy_ratio": 0.9686653178388565,
+      "mean_coverage_count": 31.42998163452709,
+      "N_total": 4356,
+      "N_covered": 4290,
+      "N_overlap": 4290,
+      "total_visits": 136909
+    }
+  },
+  "area_simulated_terrain_01_std_40.9": {
+    "m1_multiobj_tsp": {
+      "coverage_rate": 0.9919444444444444,
+      "overlap_area_ratio": 0.9958695043405209,
+      "redundancy_ratio": 0.9351837986722752,
+      "mean_coverage_count": 15.303958333333334,
+      "N_total": 14400,
+      "N_covered": 14284,
+      "N_overlap": 14225,
+      "total_visits": 220377
+    },
+    "m2_altitude_tsp": {
+      "coverage_rate": 0.9919444444444444,
+      "overlap_area_ratio": 0.9958695043405209,
+      "redundancy_ratio": 0.9351837986722752,
+      "mean_coverage_count": 15.303958333333334,
+      "N_total": 14400,
+      "N_covered": 14284,
+      "N_overlap": 14225,
+      "total_visits": 220377
+    },
+    "m3_spatial_tsp": {
+      "coverage_rate": 0.9919444444444444,
+      "overlap_area_ratio": 0.9958695043405209,
+      "redundancy_ratio": 0.9351837986722752,
+      "mean_coverage_count": 15.303958333333334,
+      "N_total": 14400,
+      "N_covered": 14284,
+      "N_overlap": 14225,
+      "total_visits": 220377
+    },
+    "m4_random_tsp": {
+      "coverage_rate": 0.9919444444444444,
+      "overlap_area_ratio": 0.9958695043405209,
+      "redundancy_ratio": 0.9351837986722752,
+      "mean_coverage_count": 15.303958333333334,
+      "N_total": 14400,
+      "N_covered": 14284,
+      "N_overlap": 14225,
+      "total_visits": 220377
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "task_id": "area_004_slope_25.14_aspvar_103.62",
+  "method": "b3_grid_kmeans",
+  "num_uavs": 8,
+  "clustering_method": "altitude_based_equal_count",
+  "total_waypoints": 2704,
+  "coverage_percent": 96.99265381083563,
+  "total_energy": 25675643,
+  "total_energy_MJ": 25.675643,
+  "max_uav_energy": 3654544,
+  "max_uav_energy_MJ": 3.654544,
+  "min_uav_energy": 2711890,
+  "energy_std": 356176.3865211089,
+  "energy_balance_ratio": 0.0,
+  "cluster_energies": [
+    3082988,
+    3654544,
+    2957590,
+    3630710,
+    3576838,
+    3268598,
+    2792485,
+    2711890
+  ],
+  "split_points": null
+}

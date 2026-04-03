@@ -1,0 +1,28 @@
+{
+  "task_id": "area_005_slope_25.32_aspvar_64.45",
+  "method": "m3_spatial",
+  "source_stage": "clustering",
+  "num_uavs": 8,
+  "num_primitives": 420,
+  "total_energy": 7799937.707901123,
+  "max_uav_energy": 1355958.4837163736,
+  "min_uav_energy": 295064.84685515973,
+  "energy_std": 345604.1154241784,
+  "balance_cv": 0.3544685902546026,
+  "balance_maxmin": 4.595459263169974,
+  "energy_balance_ratio": 0.7823938930294871,
+  "cluster_energies": [
+    295064.84685515973,
+    1186479.6038815132,
+    963788.1413573294,
+    862142.829096933,
+    1355958.4837163736,
+    1336495.8905046075,
+    1172567.982490275,
+    627439.9299989319
+  ],
+  "planning_time_sec": 0.01231527328491211,
+  "parameters": {
+    "axis": "x"
+  }
+}

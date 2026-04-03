@@ -1,0 +1,47 @@
+{
+  "task_id": "area_002_slope_26.50_aspvar_124.39",
+  "method": "m5_kmeans_tsp",
+  "num_uavs": 8,
+  "total_energy": 22545119,
+  "total_energy_MJ": 22.545119,
+  "max_uav_energy": 3288984,
+  "max_uav_energy_MJ": 3.288984,
+  "min_uav_energy": 2555125,
+  "energy_std": 251928.3047373982,
+  "energy_balance_ratio": 0.08939524505943773,
+  "cluster_energies": [
+    3288984,
+    2896412,
+    2572125,
+    2913862,
+    3069343,
+    2585472,
+    2663796,
+    2555125
+  ],
+  "clustering_summary": {
+    "task_id": "area_002_slope_26.50_aspvar_124.39",
+    "method": "KMeans_Spatial_Clustering",
+    "num_uavs": 8,
+    "num_primitives": 507,
+    "total_energy": 6955866.626853989,
+    "cluster_energies": [
+      952252.7433138228,
+      1237296.4557529616,
+      558236.5703491499,
+      1101032.2112357356,
+      738864.2189691548,
+      779615.8185649613,
+      730978.3349256606,
+      857590.2737425424
+    ],
+    "energy_std": 205270.9493805852,
+    "energy_balance_ratio": 0.23608382436559222,
+    "spatial_cohesion_mst": 52837.91796170949,
+    "outlier_penalty": 4123.708460310244,
+    "parameters": {
+      "seed": 42,
+      "clustering_method": "K-means on 2D primitive centroids"
+    }
+  }
+}

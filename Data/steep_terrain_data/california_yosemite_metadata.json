@@ -1,0 +1,15 @@
+{
+    "dataset_key": "california_yosemite",
+    "name": "Yosemite Valley, California, USA",
+    "description": "优胜美地峡谷 - 花岗岩峭壁，坡度30-60°",
+    "bbox": {
+        "south": 37.71,
+        "north": 37.76,
+        "west": -119.63,
+        "east": -119.58
+    },
+    "dem_type": "SRTMGL1",
+    "expected_slope": "30-60°",
+    "download_time": "2025-10-12 19:18:18",
+    "file_path": "steep_terrain_data\\california_yosemite_dem.tif"
+}

@@ -1,0 +1,13 @@
+{
+  "name": "黄山市行政边界",
+  "source": "GADM v4.1",
+  "crs": "EPSG:4326",
+  "bounds": {
+    "west": 117.1978,
+    "south": 29.3952,
+    "east": 118.8982,
+    "north": 30.5198
+  },
+  "area_sq_deg": 0.9094745449999982,
+  "geometry_type": "MultiPolygon"
+}

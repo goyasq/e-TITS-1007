@@ -1,0 +1,8 @@
+{
+  "task_id": "area_006_slope_20.20_aspvar_45.36",
+  "method": "m6_chain_split",
+  "num_uavs": 8,
+  "num_primitives": 387,
+  "balance_cv": 0.06393197030389287,
+  "mst_connector_cost_m": 20500.053447517832
+}

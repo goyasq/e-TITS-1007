@@ -1,0 +1,17 @@
+{
+  "m1_multiobj": {
+    "areas": {},
+    "mean_total_wh": null,
+    "mean_max_wh": null
+  },
+  "m3_spatial": {
+    "areas": {},
+    "mean_total_wh": null,
+    "mean_max_wh": null
+  },
+  "m4_kmeans": {
+    "areas": {},
+    "mean_total_wh": null,
+    "mean_max_wh": null
+  }
+}

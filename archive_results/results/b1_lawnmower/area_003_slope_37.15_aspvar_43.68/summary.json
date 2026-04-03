@@ -1,0 +1,21 @@
+{
+  "area_id": "area_003_slope_37.15_aspvar_43.68",
+  "num_uavs": 8,
+  "total_energy_J": 35931324.0,
+  "cluster_energies_J": [
+    4436605.0,
+    4556580.0,
+    4698113.0,
+    4587561.0,
+    4992494.0,
+    4465844.0,
+    4435293.0,
+    3758834.0
+  ],
+  "max_uav_energy_J": 4992494.0,
+  "min_uav_energy_J": 3758834.0,
+  "mean_uav_energy_J": 4491415.5,
+  "std_uav_energy_J": 326109.14019887574,
+  "energy_balance_ratio": 0.2471029509499661,
+  "cv": 0.0726072081727633
+}

@@ -1,0 +1,15 @@
+{
+    "dataset_key": "colorado_rockies",
+    "name": "Rocky Mountains, Colorado, USA",
+    "description": "科罗拉多落基山脉 - 高山草甸+陡坡，坡度20-40°",
+    "bbox": {
+        "south": 39.08,
+        "north": 39.15,
+        "west": -106.5,
+        "east": -106.4
+    },
+    "dem_type": "SRTMGL1",
+    "expected_slope": "20-40°",
+    "download_time": "2025-10-12 19:19:14",
+    "file_path": "steep_terrain_data\\colorado_rockies_dem.tif"
+}

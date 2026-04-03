@@ -1,0 +1,25 @@
+{
+  "task_id": "area_005_slope_25.32_aspvar_64.45",
+  "method": "KMeans_Spatial_Clustering",
+  "num_uavs": 8,
+  "num_primitives": 427,
+  "total_energy": 7821100.24684297,
+  "cluster_energies": [
+    718844.0287613658,
+    1032827.5994785319,
+    1011337.5073399789,
+    1176077.9422146082,
+    1187608.115943666,
+    971546.5140400447,
+    1200824.8889772014,
+    522033.65008757263
+  ],
+  "energy_std": 226948.93306657157,
+  "energy_balance_ratio": 0.23214016023710296,
+  "spatial_cohesion_mst": 49196.32772612882,
+  "outlier_penalty": 6473.772854564618,
+  "parameters": {
+    "seed": 42,
+    "clustering_method": "K-means on 2D primitive centroids"
+  }
+}

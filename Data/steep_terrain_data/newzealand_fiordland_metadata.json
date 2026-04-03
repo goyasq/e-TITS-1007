@@ -1,0 +1,15 @@
+{
+    "dataset_key": "newzealand_fiordland",
+    "name": "Fiordland, New Zealand (Milford Sound)",
+    "description": "新西兰峡湾 - 冰川雕刻，坡度30-55°",
+    "bbox": {
+        "south": -44.7,
+        "north": -44.65,
+        "west": 167.85,
+        "east": 167.95
+    },
+    "dem_type": "SRTMGL1",
+    "expected_slope": "30-55°",
+    "download_time": "2025-10-12 19:18:47",
+    "file_path": "steep_terrain_data\\newzealand_fiordland_dem.tif"
+}

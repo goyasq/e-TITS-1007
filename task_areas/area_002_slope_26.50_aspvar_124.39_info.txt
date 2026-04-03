@@ -1,0 +1,19 @@
+Task Area Identifier: area_002_slope_26.50_aspvar_124.39
+Terrain Features (2D Space):
+  - Average Slope: 26.50° (steepness)
+  - Aspect Variability: 124.39° (terrain direction complexity)
+边界检查: 使用行政区域轮廓精确检查 ✓
+平坦度控制: 平坦区域 < 20%
+Target Area Size: 1km x 1km (optimized for single UAV or small team)
+Original DSM source: final_dsm_output
+Selected Center (Original DSM Indices i,j): (188, 2764)
+Selected Center (Original DSM Coordinates X,Y): (601896.70, 3372270.39) m
+Selected Center Elevation (Original DSM): 422.27 m
+Extracted Area (Original DSM Indices i_min,i_max, j_min,j_max): (155, 221, 2731, 2797)
+Extracted Area Size (Original Resolution): 66 pixels x 66 pixels
+Extracted Area Size (Meters approx): 1950.00m x 1950.00m
+X Offset for Normalization: 600906.70 m
+Y Offset for Normalization: 3371310.39 m
+Final DSM shape: (66, 66) (UPSCALE_FACTOR=1)
+Final DSM Resolution: 30.000m x -30.000m
+Final DSM Elevation Range: 169.85 to 828.13 m

@@ -1,0 +1,25 @@
+{
+  "task_id": "area_simulated_terrain_01_std_40.9",
+  "method": "KMeans_Spatial_Clustering",
+  "num_uavs": 8,
+  "num_primitives": 17,
+  "total_energy": 643646.8490134989,
+  "cluster_energies": [
+    221593.9322238142,
+    54566.89438117463,
+    57770.1021224732,
+    23826.03184567441,
+    32785.812318722965,
+    10084.84827557501,
+    240478.27128085922,
+    2540.9565652053166
+  ],
+  "energy_std": 88891.92317470528,
+  "energy_balance_ratio": 1.104853362503959,
+  "spatial_cohesion_mst": 2242.4149624165566,
+  "outlier_penalty": 85.8551792942269,
+  "parameters": {
+    "seed": 42,
+    "clustering_method": "K-means on 2D primitive centroids"
+  }
+}
